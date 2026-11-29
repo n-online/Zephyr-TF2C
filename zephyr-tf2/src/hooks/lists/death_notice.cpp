@@ -11,8 +11,8 @@ void __fastcall hooks::death_notice::retire_death_notices(void* this_ptr)
     }
 
     auto* hud = static_cast<std::uint8_t*>(this_ptr);
-    auto* notices = *reinterpret_cast<std::uint8_t**>(hud + 0x278);
-    auto& count = *reinterpret_cast<int*>(hud + 0x288);
+    auto* notices = *reinterpret_cast<std::uint8_t**>(hud + 0x290);
+    auto& count = *reinterpret_cast<int*>(hud + 0x2a0);
 
     if (!notices || count <= 0)
         return;
@@ -27,11 +27,11 @@ void __fastcall hooks::death_notice::retire_death_notices(void* this_ptr)
 
     for (int i = count - 1; i >= 0; --i)
     {
-        auto* notice = notices + i * 0x1B0;
+        auto* notice = notices + i * 0x1f8;
 
-        const int killer = *reinterpret_cast<int*>(notice + 0x19C);
-        const int victim = *reinterpret_cast<int*>(notice + 0x1A0);
-        const float created = *reinterpret_cast<float*>(notice + 0x194);
+        const int killer = *reinterpret_cast<int*>(notice + 0x1e4);
+        const int victim = *reinterpret_cast<int*>(notice + 0x1e8);
+        const float created = *reinterpret_cast<float*>(notice + 0x1dc);
 
         if (victim == info.userID)
         {
@@ -47,7 +47,7 @@ void __fastcall hooks::death_notice::retire_death_notices(void* this_ptr)
             const int remaining = count - i - 1;
 
             if (remaining > 0)
-                std::memmove(notice, notice + 0x1B0, remaining * 0x1B0);
+                std::memmove(notice, notice + 0x1f8, remaining * 0x1f8);
 
             --count;
         }
@@ -102,8 +102,8 @@ void __fastcall hooks::death_notice::fire_game_event(void* this_ptr, i_game_even
 }
 
 void hooks::death_notice::startup() {
-    death_notice_retire = safetyhook::create_inline(reinterpret_cast<void*>(memory::find_pattern<uptr>("client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 48 89 7C 24 ? 41 56 48 83 EC ? 48 8D B1 ? ? ? ? 48 8B D9 8B 3E")), reinterpret_cast<void*>(&hooks::death_notice::retire_death_notices));
-    death_notice_fire = safetyhook::create_inline(reinterpret_cast<void*>(memory::find_pattern<uptr>("client.dll", "4C 8B DC 49 89 53 ? 49 89 4B ? 41 55")), reinterpret_cast<void*>(&hooks::death_notice::fire_game_event));
+    death_notice_retire = safetyhook::create_inline(reinterpret_cast<void*>(memory::find_pattern<uptr>("client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 48 89 7C 24 ? 41 56 48 83 EC 20 48 8D B1 ? ? ? ? 48 8B F9 8B 1E")), reinterpret_cast<void*>(&hooks::death_notice::retire_death_notices));
+    death_notice_fire = safetyhook::create_inline(reinterpret_cast<void*>(memory::find_pattern<uptr>("client.dll", "4C 8B DC 56 41 56 48 81 EC ? ? ? ? 48 8B 05 ? ? ? ?")), reinterpret_cast<void*>(&hooks::death_notice::fire_game_event));
 }
 
 void hooks::death_notice::shutdown() {

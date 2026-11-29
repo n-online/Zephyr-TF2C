@@ -58,7 +58,7 @@ public:
 
 	int get_slot()
 	{
-		return memory::find_vfunc<int(__fastcall*)(void*)>(this, 331)(this);
+		return memory::find_vfunc<int(__fastcall*)(void*)>(this, 343)(this);
 	}
 
 	int get_weapon_id()
@@ -68,7 +68,7 @@ public:
 
 	int get_damage_type()
 	{
-		return memory::find_vfunc<int(__fastcall*)(void*)>(this, 384)(this);
+		return memory::find_vfunc<int(__fastcall*)(void*)>(this, 410)(this);
 	}
 
 	float get_swing_range()
@@ -115,7 +115,7 @@ public:
 
 	bool is_energy_weapon()
 	{
-		return memory::find_vfunc<bool(__fastcall*)(void*)>(this, 435)(this);
+		return memory::find_vfunc<bool(__fastcall*)(void*)>(this, 456)(this);
 	}
 
 	bool has_primary_ammo_for_shot();

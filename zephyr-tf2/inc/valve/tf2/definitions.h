@@ -228,7 +228,7 @@ public:
 		m_b_perform_copy = true;
 	}
 
-	//int transfer_data(const char* operation, int entindex, datamap_t* map);
+	int transfer_data(const char* operation, int entindex, datamap_t* map);
 };
 
 enum etf_hitboxes

@@ -1,5 +1,6 @@
 #include "../hooks.h"
 
+#include "../../cheat/engine_prediction/engine_prediction.h"
 #include "../../cheat/projectile/projectile.h"
 #include "../../cheat/movement/movement.h"
 #include "../../cheat/visuals/esp/esp.h"
@@ -63,10 +64,13 @@ bool __fastcall hooks::client::create_move(void* this_ptr, float sample_time, c_
 
     f::movement.run(cmd);
 
+    f::engine_prediction.start(cmd);
+
     f::hitscan.run(cmd);
     f::projectile.run(cmd);
     f::melee.run(cmd);
 
+    f::engine_prediction.end();
 
     return false;
 }
@@ -88,13 +92,13 @@ void __fastcall hooks::client::calc_view(void* this_ptr, vec3& eye_origin, QAngl
 void hooks::client::startup() {
     cr_move = safetyhook::create_inline(memory::vfunc_ptr(g_tf2.client_mode, 21), create_move);
     fsn = safetyhook::create_inline(memory::vfunc_ptr(g_tf2.hl_client, 35), frame_stage_notify);
-    //c_move = safetyhook::create_inline(reinterpret_cast<void*>(memory::find_pattern<uptr>("engine.dll", "40 55 53 48 8D AC 24 ? ? ? ? B8 ? ? ? ? E8 ? ? ? ? 48 2B E0 83 3D")), reinterpret_cast<void*>(&hooks::client::cl_move));
-    //cv = safetyhook::create_inline(reinterpret_cast<void*>(g_sigs->c_base_player_calc_view), reinterpret_cast<void*>(&hooks::client::calc_view));
+    c_move = safetyhook::create_inline(reinterpret_cast<void*>(memory::find_pattern<uptr>("engine.dll", "40 55 53 48 8D AC 24 ? ? ? ? B8 ? ? ? ? E8 ? ? ? ? 48 2B E0 83 3D")), reinterpret_cast<void*>(&hooks::client::cl_move));
+    cv = safetyhook::create_inline(reinterpret_cast<void*>(g_sigs->c_base_player_calc_view), reinterpret_cast<void*>(&hooks::client::calc_view));
 }
 
 void hooks::client::shutdown() {
     c_move = {};
     fsn = {};
-    //cr_move = {};
-    //cv = {};
+    cr_move = {};
+    cv = {};
 }

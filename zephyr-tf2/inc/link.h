@@ -46,7 +46,7 @@ public:
     c_surface* surface = nullptr;
     c_engine_trace* engine_trace = nullptr;
     c_game_movement* game_movement = nullptr;
- //   i_move_helper* move_helper = nullptr;
+    i_move_helper* move_helper = nullptr;
     c_prediction* prediction = nullptr;
     i_engine_vgui* engine_vgui = nullptr;
     i_v_debug_overlay* debug_overlay = nullptr;

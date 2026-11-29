@@ -32,7 +32,7 @@ void c_hook_manager::startup_hooks() {
 	using namespace hooks;
 
 	client::startup();
-//	death_notice::startup();
+	death_notice::startup();
 	directx::startup();
 	surface::startup();
 	wndproc::startup();
