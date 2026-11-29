@@ -296,7 +296,8 @@ public:
 
 	unsigned char& m_water_level_raw()
 	{
-		return *reinterpret_cast<unsigned char*>(reinterpret_cast<uptr>(this) + 424);
+		static int offset = netvars->get_netvar("DT_BasePlayer", "m_nWaterLevel");
+		return *reinterpret_cast<unsigned char*>(reinterpret_cast<uptr>(this) + offset);
 	}
 
 	unsigned char& m_water_type()

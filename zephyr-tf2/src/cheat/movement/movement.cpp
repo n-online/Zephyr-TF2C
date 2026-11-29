@@ -17,6 +17,7 @@ void c_movement::run(c_user_cmd* cmd) {
 
 void c_movement::auto_strafe(c_entity* player, c_user_cmd* cmd) {
     constexpr int movetype_walk = 2;
+    constexpr int water_level_waist = 2;
 
     auto& cfg = g_vars->movement;
 
@@ -24,6 +25,9 @@ void c_movement::auto_strafe(c_entity* player, c_user_cmd* cmd) {
         return;
 
     if (player->m_move_type_raw() != movetype_walk)
+        return;
+
+    if (player->m_water_level_raw() >= water_level_waist)
         return;
 
     if ((player->flags() & FL_ONGROUND) || player->has_ground_entity())
