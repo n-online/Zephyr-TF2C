@@ -77,6 +77,8 @@ static void draw_aimbot_tab(const ImVec4& accent, float col_w, float col_h, floa
             FlatCheckbox("auto shoot", &cfg.auto_shoot, accent);
             FlatCombo("aim position", &cfg.aim_position, aim_positions, IM_ARRAYSIZE(aim_positions), accent);
             FlatCombo("move method", &cfg.movement_method, move_methods, IM_ARRAYSIZE(move_methods), accent);
+            FlatCheckbox("ground strafe prediction", &cfg.ground_strafe_prediction, accent);
+            FlatCheckbox("air strafe prediction", &cfg.air_strafe_prediction, accent);
         }
         EndSection();
 

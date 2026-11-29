@@ -9,7 +9,8 @@ class c_movement_simulation
 public:
     bool initialize(c_entity* player);
     void restore();
-    void run_tick();
+    void run_tick(float time_to_target = 0.0f);
+    void record(c_entity* player);
 
     const vec3& get_origin() const { return m_move_data.m_vec_abs_origin; }
     bool is_running() const { return m_running; }
@@ -19,6 +20,23 @@ private:
     void setup_move_data();
     void store_fields();
     void restore_fields();
+    void setup_strafe_prediction();
+    bool get_record_yaw(int index, float& yaw) const;
+
+    static constexpr int max_players = 65;
+    static constexpr int max_records = 5;
+
+    struct velocity_history_t
+    {
+        float simulation_time = 0.0f;
+        int count = 0;
+        vec3 velocity[max_records]{};
+    };
+
+    velocity_history_t m_history[max_players]{};
+
+    float m_yaw_turn_rate = 0.0f;
+    bool m_on_ground = false;
 
     c_entity* m_player = nullptr;
     c_move_data m_move_data{};

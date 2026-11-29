@@ -188,6 +188,106 @@ void c_movement_simulation::setup_move_data()
     md.m_fl_constraint_radius = m_player->m_constraint_radius();
     md.m_fl_constraint_width = m_player->m_constraint_width();
     md.m_fl_constraint_speed_factor = m_player->m_constraint_speed_factor();
+
+    setup_strafe_prediction();
+}
+
+void c_movement_simulation::record(c_entity* player)
+{
+    if (!player)
+        return;
+
+    const int index = player->entidx();
+
+    if (index <= 0 || index >= max_players)
+        return;
+
+    auto& history = m_history[index];
+
+    if (player->is_dead())
+    {
+        history = {};
+        return;
+    }
+
+    const float simulation_time = player->m_simulation_time();
+
+    if (simulation_time == history.simulation_time)
+        return;
+
+    history.simulation_time = simulation_time;
+
+    for (int i = max_records - 1; i > 0; i--)
+        history.velocity[i] = history.velocity[i - 1];
+
+    history.velocity[0] = player->m_velocity();
+    history.count = (std::min)(history.count + 1, max_records);
+}
+
+bool c_movement_simulation::get_record_yaw(int index, float& yaw) const
+{
+    const int ent = m_player->entidx();
+
+    if (ent <= 0 || ent >= max_players || index >= m_history[ent].count)
+        return false;
+
+    yaw = math::velocity_to_angles(m_history[ent].velocity[index]).y;
+    return true;
+}
+
+void c_movement_simulation::setup_strafe_prediction()
+{
+    auto& cfg = g_vars->aimbot.projectile;
+
+    m_yaw_turn_rate = 0.0f;
+
+    if (cfg.ground_strafe_prediction && m_on_ground)
+    {
+        if (get_speed_2d(m_move_data.m_vec_velocity) < m_move_data.m_fl_max_speed * 0.85f)
+            return;
+
+        float yaw0, yaw1, yaw2, yaw3, yaw4;
+
+        if (!get_record_yaw(0, yaw0) || !get_record_yaw(1, yaw1) || !get_record_yaw(2, yaw2) || !get_record_yaw(3, yaw3) || !get_record_yaw(4, yaw4))
+            return;
+
+        const bool inc = yaw4 > yaw3 && yaw3 > yaw2 && yaw2 > yaw1 && yaw1 > yaw0;
+        const bool dec = yaw4 < yaw3 && yaw3 < yaw2 && yaw2 < yaw1 && yaw1 < yaw0;
+
+        if (!inc && !dec)
+            return;
+
+        const float yaw_rate = (((yaw0 - yaw1) + (yaw2 - yaw3) + (yaw3 - yaw4)) / 3.0f) / (g_tf2.tick_interval() * 50.0f);
+
+        if (fabsf(yaw_rate) < 1.0f)
+            return;
+
+        m_yaw_turn_rate = (std::clamp)(yaw_rate, -4.3f, 4.3f);
+        return;
+    }
+
+    if (cfg.air_strafe_prediction && !m_on_ground)
+    {
+        float yaw0, yaw1, yaw2, yaw3;
+
+        if (!get_record_yaw(0, yaw0) || !get_record_yaw(1, yaw1) || !get_record_yaw(2, yaw2) || !get_record_yaw(3, yaw3))
+            return;
+
+        const bool inc = yaw3 > yaw2 && yaw2 > yaw1 && yaw1 > yaw0;
+        const bool dec = yaw3 < yaw2 && yaw2 < yaw1 && yaw1 < yaw0;
+
+        if (!inc && !dec)
+            return;
+
+        m_yaw_turn_rate = ((yaw0 - yaw1) + (yaw2 - yaw3)) / 2.0f;
+
+        if (m_yaw_turn_rate > 0.0f)
+            m_move_data.m_fl_side_move = -450.0f;
+        else if (m_yaw_turn_rate < 0.0f)
+            m_move_data.m_fl_side_move = 450.0f;
+
+        m_move_data.m_fl_forward_move = 0.0f;
+    }
 }
 
 bool c_movement_simulation::initialize(c_entity* player)
@@ -208,6 +308,7 @@ bool c_movement_simulation::initialize(c_entity* player)
 
     m_player = player;
     m_ducked = (player->flags() & FL_DUCKING) != 0;
+    m_on_ground = (player->flags() & FL_ONGROUND) != 0;
     m_model_scale = player->m_model_scale();
 
     m_snapshot.resize(map->packed_size);
@@ -258,16 +359,20 @@ void c_movement_simulation::restore()
 
     m_player = nullptr;
     m_ducked = false;
+    m_on_ground = false;
+    m_yaw_turn_rate = 0.0f;
     m_model_scale = 0.0f;
     m_snapshot.clear();
 
     std::memset(&m_move_data, 0, sizeof(c_move_data));
 }
 
-void c_movement_simulation::run_tick()
+void c_movement_simulation::run_tick(float time_to_target)
 {
     if (!m_player)
         return;
+
+    auto& cfg = g_vars->aimbot.projectile;
 
     g_tf2.prediction->m_b_in_prediction = true;
     g_tf2.prediction->m_b_first_time_predicted = false;
@@ -275,6 +380,14 @@ void c_movement_simulation::run_tick()
 
     if (glm::length(m_move_data.m_vec_velocity) < 15.0f && (m_player->flags() & FL_ONGROUND))
         return;
+
+    const bool on_ground_now = (m_player->flags() & FL_ONGROUND) != 0;
+
+    if (cfg.ground_strafe_prediction && m_on_ground && on_ground_now)
+        m_move_data.m_vec_view_angles.y += m_yaw_turn_rate * math::remap_clamped(time_to_target, 0.0f, 1.0f, 1.0f, 0.5f);
+
+    if (cfg.air_strafe_prediction && !m_on_ground && !on_ground_now)
+        m_move_data.m_vec_view_angles.y += m_yaw_turn_rate;
 
     m_running = true;
     g_tf2.game_movement->process_movement(m_player, &m_move_data);

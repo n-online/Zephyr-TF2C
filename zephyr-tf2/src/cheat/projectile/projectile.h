@@ -53,6 +53,7 @@ private:
     bool is_shot_leaving(c_user_cmd* cmd);
     void aim_at(c_user_cmd* cmd, c_entity* local, const vec3& angles);
     void draw_path();
+    void update_shot_path();
     void finish_path(c_entity* target, const vec3& end);
 
     vec3 get_aim_point(c_entity* target);
@@ -75,6 +76,15 @@ private:
     vec3 m_path_mins{};
     vec3 m_path_maxs{};
     bool m_path_has_box = false;
+
+    std::vector<vec3> m_pending_path{};
+    vec3 m_pending_mins{};
+    vec3 m_pending_maxs{};
+    bool m_pending_has_box = false;
+    float m_pending_time = 0.0f;
+
+    c_weapon* m_shot_weapon = nullptr;
+    float m_last_fire_time = 0.0f;
 
     int m_last_zone = 1;
 

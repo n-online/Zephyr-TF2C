@@ -46,6 +46,11 @@ void c_projectile::run(c_user_cmd* cmd)
 
     m_buttons_old = m_buttons_last;
 
+    for (auto player : g_entities->get_group(e_ent_group::players))
+        f::movement_simulation.record(player);
+
+    update_shot_path();
+
     aim(cmd);
 
     m_buttons_last = cmd->buttons;
@@ -122,7 +127,13 @@ void c_projectile::aim(c_user_cmd* cmd)
     aim_at(cmd, local, aim_angles);
 
     if (best && g_vars->aimbot.draw.draw_path)
-        draw_path();
+    {
+        m_pending_path = m_path;
+        m_pending_mins = m_path_mins;
+        m_pending_maxs = m_path_maxs;
+        m_pending_has_box = m_path_has_box;
+        m_pending_time = get_time(local);
+    }
 }
 
 projectile_target_t* c_projectile::get_best_target(c_user_cmd* cmd, c_entity* local, c_weapon* weapon, std::vector<projectile_target_t>& targets)
@@ -509,7 +520,7 @@ bool c_projectile::solve_player(c_entity* local, c_weapon* weapon, const vec3& f
     for (int tick = 0; tick < max_ticks; tick++)
     {
         starts.push_back(f::movement_simulation.get_origin());
-        f::movement_simulation.run_tick();
+        f::movement_simulation.run_tick(g_tf2.ticks_to_time(tick));
         feet_path.push_back(f::movement_simulation.get_origin());
     }
 
@@ -707,6 +718,45 @@ void c_projectile::aim_at(c_user_cmd* cmd, c_entity* local, const vec3& angles)
 
     g_tf2.fix_movement(cmd, angle_to);
     cmd->viewangles = angle_to;
+}
+
+void c_projectile::update_shot_path()
+{
+    auto local = g_entities->local_player;
+    auto weapon = g_entities->local_weapon;
+
+    if (!local || !weapon)
+    {
+        m_pending_path.clear();
+        m_shot_weapon = nullptr;
+        return;
+    }
+
+    const float fire_time = weapon->m_last_fire_time();
+    const bool fired = weapon == m_shot_weapon && fire_time != m_last_fire_time;
+
+    m_shot_weapon = weapon;
+    m_last_fire_time = fire_time;
+
+    if (m_pending_path.empty())
+        return;
+
+    if (get_time(local) - m_pending_time > 0.5f)
+    {
+        m_pending_path.clear();
+        return;
+    }
+
+    if (!fired)
+        return;
+
+    m_path = std::move(m_pending_path);
+    m_path_mins = m_pending_mins;
+    m_path_maxs = m_pending_maxs;
+    m_path_has_box = m_pending_has_box;
+    m_pending_path.clear();
+
+    draw_path();
 }
 
 void c_projectile::draw_path()

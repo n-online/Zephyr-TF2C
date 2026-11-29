@@ -128,6 +128,8 @@ public:
             c_config_var<bool>  multipoint{ "aimbot.projectile.multipoint",               true };
             c_config_var<int>   aim_position{ "aimbot.projectile.aim_position",             3 };
             c_config_var<int>   movement_method{ "aimbot.projectile.movement_method",          1 };
+            c_config_var<bool>  ground_strafe_prediction{ "aimbot.projectile.ground_strafe_prediction", true };
+            c_config_var<bool>  air_strafe_prediction{ "aimbot.projectile.air_strafe_prediction",    true };
             c_config_var<int>   max_targets{ "aimbot.projectile.max_targets",              4 };
             c_config_var<float> max_simulation_time{ "aimbot.projectile.max_simulation_time",       2.0f };
             c_config_var<float> hitchance{ "aimbot.projectile.hitchance",                0.0f };
