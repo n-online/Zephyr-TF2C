@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37710.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zephyr-tf2", "zephyr-tf2\zephyr-tf2.vcxproj", "{601ACBA0-1278-487B-B27B-34716723A85F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{601ACBA0-1278-487B-B27B-34716723A85F}.Debug|x64.ActiveCfg = Debug|x64
+		{601ACBA0-1278-487B-B27B-34716723A85F}.Debug|x64.Build.0 = Debug|x64
+		{601ACBA0-1278-487B-B27B-34716723A85F}.Release|x64.ActiveCfg = Release|x64
+		{601ACBA0-1278-487B-B27B-34716723A85F}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A7F845F1-691F-4305-865D-91F5B4A94DCE}
+	EndGlobalSection
+EndGlobal

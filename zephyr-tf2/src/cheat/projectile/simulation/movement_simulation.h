@@ -1,0 +1,33 @@
+#pragma once
+
+#include "../../../../inc/link.h"
+
+#include <vector>
+
+class c_movement_simulation
+{
+public:
+    bool initialize(c_entity* player);
+    void restore();
+    void run_tick();
+
+    const vec3& get_origin() const { return m_move_data.m_vec_abs_origin; }
+    bool is_running() const { return m_running; }
+
+private:
+    void prepare_player();
+    void setup_move_data();
+
+    c_entity* m_player = nullptr;
+    c_move_data m_move_data{};
+    std::vector<unsigned char> m_snapshot{};
+    bool m_running = false;
+    bool m_ducked = false;
+    float m_model_scale = 0.0f;
+
+    bool m_saved_in_prediction = false;
+    bool m_saved_first_time = false;
+    float m_saved_frame_time = 0.0f;
+};
+
+singleton_feature(movement_simulation, c_movement_simulation);
