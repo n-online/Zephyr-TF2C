@@ -17,10 +17,13 @@ public:
 private:
     void prepare_player();
     void setup_move_data();
+    void store_fields();
+    void restore_fields();
 
     c_entity* m_player = nullptr;
     c_move_data m_move_data{};
     std::vector<unsigned char> m_snapshot{};
+    std::vector<unsigned char> m_fields{};
     bool m_running = false;
     bool m_ducked = false;
     float m_model_scale = 0.0f;

@@ -10,6 +10,100 @@ namespace
     {
         return sqrtf(v.x * v.x + v.y * v.y);
     }
+
+    struct backup_field_t
+    {
+        const char* table;
+        const char* name;
+        int size;
+    };
+
+    // this is pasted straight from seownedde
+    constexpr backup_field_t backup_fields[] =
+    {
+        { "DT_BaseEntity", "m_vecOrigin", 12 },
+        { "DT_BasePlayer", "m_vecVelocity[0]", 12 },
+        { "DT_BasePlayer", "m_vecBaseVelocity", 12 },
+        { "DT_BasePlayer", "m_vecViewOffset[0]", 12 },
+        { "DT_BasePlayer", "m_hGroundEntity", 4 },
+        { "DT_BasePlayer", "m_fFlags", 4 },
+        { "DT_BasePlayer", "m_flDucktime", 4 },
+        { "DT_BasePlayer", "m_flDuckJumpTime", 4 },
+        { "DT_BasePlayer", "m_bDucked", 1 },
+        { "DT_BasePlayer", "m_bDucking", 1 },
+        { "DT_BasePlayer", "m_bInDuckJump", 1 },
+        { "DT_BasePlayer", "m_flJumpTime", 4 },
+        { "DT_BasePlayer", "m_flFallVelocity", 4 },
+        { "DT_BasePlayer", "m_vecPunchAngle", 12 },
+        { "DT_BasePlayer", "m_vecPunchAngleVel", 12 },
+        { "DT_BasePlayer", "m_flMaxspeed", 4 },
+        { "DT_BaseAnimating", "m_flModelScale", 4 },
+        { "DT_TFPlayer", "m_flHypeMeter", 4 },
+        { "DT_TFPlayer", "m_nAirDucked", 4 },
+        { "DT_TFPlayer", "m_bJumping", 1 },
+        { "DT_TFPlayer", "m_iAirDash", 4 },
+        { "DT_TFPlayer", "m_flTauntYaw", 4 },
+        { "DT_TFPlayer", "m_flCurrentTauntMoveSpeed", 4 },
+        { "DT_TFPlayer", "m_iKartState", 4 },
+        { "DT_TFPlayer", "m_flVehicleReverseTime", 4 },
+        { "DT_TFPlayer", "m_nPlayerCond", 4 },
+        { "DT_TFPlayer", "m_nPlayerCondEx", 4 },
+        { "DT_TFPlayer", "m_nPlayerCondEx2", 4 },
+        { "DT_TFPlayer", "m_nPlayerCondEx3", 4 },
+        { "DT_TFPlayer", "m_nPlayerCondEx4", 4 },
+        { "DT_TFPlayer", "_condition_bits", 4 },
+    };
+
+    constexpr int move_type_offset = 0x26C;
+    constexpr int move_type_size = 2;
+
+    const std::vector<std::pair<int, int>>& get_backup_offsets()
+    {
+        static std::vector<std::pair<int, int>> offsets = []()
+            {
+                std::vector<std::pair<int, int>> out{};
+
+                for (const auto& field : backup_fields)
+                {
+                    const int offset = netvars->get_netvar(field.table, field.name);
+
+                    if (offset > 0)
+                        out.emplace_back(offset, field.size);
+                }
+
+                out.emplace_back(move_type_offset, move_type_size);
+                return out;
+            }();
+
+        return offsets;
+    }
+}
+
+void c_movement_simulation::store_fields()
+{
+    m_fields.clear();
+
+    auto base = reinterpret_cast<const unsigned char*>(m_player);
+
+    for (const auto& [offset, size] : get_backup_offsets())
+        m_fields.insert(m_fields.end(), base + offset, base + offset + size);
+}
+
+void c_movement_simulation::restore_fields()
+{
+    auto base = reinterpret_cast<unsigned char*>(m_player);
+    size_t pos = 0;
+
+    for (const auto& [offset, size] : get_backup_offsets())
+    {
+        if (pos + size > m_fields.size())
+            break;
+
+        std::memcpy(base + offset, m_fields.data() + pos, size);
+        pos += size;
+    }
+
+    m_fields.clear();
 }
 
 void c_movement_simulation::prepare_player()
@@ -121,6 +215,8 @@ bool c_movement_simulation::initialize(c_entity* player)
     c_prediction_copy save(PC_EVERYTHING, m_snapshot.data(), PC_DATA_PACKED, player, PC_DATA_NORMAL);
     save.transfer_data("save_movement_sim", 0, map);
 
+    store_fields();
+
     static c_user_cmd scratch_cmd{};
 
     g_tf2.move_helper->set_host(m_player);
@@ -152,6 +248,8 @@ void c_movement_simulation::restore()
         restore.transfer_data("restore_movement_sim", 0, map);
     }
 
+    restore_fields();
+
     m_player->m_model_scale() = m_model_scale;
 
     g_tf2.prediction->m_b_in_prediction = m_saved_in_prediction;
@@ -174,6 +272,9 @@ void c_movement_simulation::run_tick()
     g_tf2.prediction->m_b_in_prediction = true;
     g_tf2.prediction->m_b_first_time_predicted = false;
     g_tf2.global_vars->frame_time = g_tf2.prediction->m_b_engine_paused ? 0.0f : g_tf2.tick_interval();
+
+    if (glm::length(m_move_data.m_vec_velocity) < 15.0f && (m_player->flags() & FL_ONGROUND))
+        return;
 
     m_running = true;
     g_tf2.game_movement->process_movement(m_player, &m_move_data);
