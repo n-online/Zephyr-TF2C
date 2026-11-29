@@ -274,6 +274,8 @@ int c_projectile::get_aim_zone(int weapon_id, bool on_ground, bool& automatic)
     case TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT:
     case TF_WEAPON_GRENADELAUNCHER:
     case TF_WEAPON_CANNON:
+    case TF2C_WEAPON_CYCLOPS:
+    case TF2C_WEAPON_HEALLAUNCHER:
         return on_ground ? 0 : 1;
 
     default:
@@ -589,12 +591,13 @@ void c_projectile::aim_at(c_user_cmd* cmd, c_entity* local, const vec3& angles)
 {
     vec3 angle_to = angles - local->m_punch_angle();
 
-    if (m_info.lobbed)
+    // the game adds up_velocity along the view's up vector at launch, so aim lower to cancel it
+    if (m_info.up_velocity != 0.0f)
     {
         vec3 forward{}, up{}, lifted{};
         math::angle_vectors(angle_to, &forward, nullptr, &up);
 
-        math::vector_angles((forward * m_info.speed) - (up * 200.0f), lifted);
+        math::vector_angles((forward * m_info.speed) - (up * m_info.up_velocity), lifted);
 
         angle_to.x = lifted.x;
     }

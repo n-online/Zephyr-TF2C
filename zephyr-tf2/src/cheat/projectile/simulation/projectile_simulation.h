@@ -10,7 +10,8 @@ enum class e_projectile_type
     cannonball,
     flare,
     arrow,
-    syringe
+    syringe,
+    throwable
 };
 
 struct projectile_info_t
@@ -26,6 +27,8 @@ struct projectile_info_t
     float max_time = 0.0f;
     float drag_loss = 0.0f;
     float sim_speed_bonus = 0.0f;
+
+    float up_velocity = 0.0f;
 
     vec3 hull_mins{ -4.0f };
     vec3 hull_maxs{ 4.0f };

@@ -136,6 +136,16 @@ public:
 			this, player, offset, src, ang_forward, hit_teammates, end_dist);
 	}
 
+	float get_projectile_speed()
+	{
+		return memory::find_vfunc<float(__fastcall*)(void*)>(this, 526)(this);
+	}
+
+	float get_projectile_gravity()
+	{
+		return memory::find_vfunc<float(__fastcall*)(void*)>(this, 527)(this);
+	}
+
 	void get_spread_angles(vec3& out);
 	void update_all_viewmodel_addons();
 

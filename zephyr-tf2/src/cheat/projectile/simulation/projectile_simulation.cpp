@@ -30,31 +30,67 @@ bool c_projectile_simulation::get_info(c_entity* player, c_weapon* weapon, const
     vec3 offset(23.5f, 12.0f, side_z);
     bool converge = true;
 
+    auto absolute_speed = [&]() { return weapon->get_projectile_speed(); };
+    auto scaled_speed = [&](float base) { return base * weapon->get_projectile_speed(); };
+    auto game_gravity = [&]() { return weapon->get_projectile_gravity(); };
+
+    auto setup_lobbed = [&](e_projectile_type type, float gravity, float drag_loss, float max_time)
+        {
+            info.type = type;
+            info.speed = absolute_speed();
+            info.gravity_mod = gravity;
+            info.drag_loss = drag_loss;
+            info.max_time = max_time;
+            info.up_velocity = 200.0f;
+            info.lobbed = true;
+
+            offset = vec3(16.0f, 8.0f, -6.0f);
+            converge = false;
+        };
+
+    auto setup_arrow = [&]()
+        {
+            info.type = e_projectile_type::arrow;
+            info.speed = absolute_speed();
+            info.gravity_mod = game_gravity();
+            info.no_spin = true;
+            info.hull_mins = vec3(-6.0f);
+            info.hull_maxs = vec3(6.0f);
+
+            offset = vec3(23.5f, 8.0f, -3.0f);
+        };
+
     switch (weapon->get_weapon_id())
     {
     case TF_WEAPON_ROCKETLAUNCHER:
     case TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT:
     case TF_WEAPON_PARTICLE_CANNON:
     {
-        info.speed = g_tf2.attrib_hook_value(1100.0f, "mult_projectile_speed", weapon);
+        const int id = weapon->get_weapon_id();
 
-        int specialist = static_cast<int>(g_tf2.attrib_hook_value(0.0f, "rocket_specialist", player));
+        if (id == TF_WEAPON_PARTICLE_CANNON)
+            info.speed = absolute_speed();
+        else
+            info.speed = scaled_speed(id == TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT ? 1980.0f : 1100.0f);
 
-        if (specialist)
-        {
-            info.speed *= math::remap_clamped(static_cast<float>(specialist), 1.0f, 4.0f, 1.15f, 1.6f);
-            info.speed = (std::min)(info.speed, 3000.0f);
-        }
+        info.gravity_mod = g_tf2.attrib_hook_value(0.0f, "mod_rocket_gravity", weapon);
 
-        if (weapon->get_item_definition_index() == Soldier_m_TheOriginal)
-            offset = vec3(0.0f);
+        if (info.gravity_mod != 0.0f)
+            info.up_velocity = g_tf2.attrib_hook_value(100.0f, "mod_rocket_gravity_upward_force", weapon);
 
         break;
     }
 
     case TF_WEAPON_RAYGUN:
     case TF_WEAPON_DRG_POMSON:
-        info.speed = 1200.0f;
+        info.speed = absolute_speed();
+        info.gravity_mod = game_gravity();
+        break;
+
+    case TF2C_WEAPON_COILGUN:
+        info.speed = absolute_speed();
+        info.gravity_mod = game_gravity();
+        info.no_spin = true;
         break;
 
     case TF_WEAPON_FLAME_BALL:
@@ -71,53 +107,33 @@ bool c_projectile_simulation::get_info(c_entity* player, c_weapon* weapon, const
         break;
 
     case TF_WEAPON_GRENADELAUNCHER:
-    {
-        const bool loch = weapon->get_item_definition_index() == Demoman_m_TheLochnLoad;
-        const bool bomber = weapon->get_item_definition_index() == Demoman_m_TheIronBomber;
-
-        info.type = e_projectile_type::pipebomb;
-        info.speed = g_tf2.attrib_hook_value(1200.0f, "mult_projectile_speed", weapon);
-        info.gravity_mod = 1.0f;
-        info.no_spin = loch;
-        info.drag_loss = loch ? 0.07f : 0.11f;
-        info.max_time = bomber ? 1.4f : 2.0f;
-        info.sim_speed_bonus = loch ? 45.0f : 0.0f;
-        info.lobbed = true;
-
-        offset = vec3(16.0f, 8.0f, -6.0f);
-        converge = false;
+    case TF2C_WEAPON_CYCLOPS:
+    case TF2C_WEAPON_HEALLAUNCHER:
+        setup_lobbed(e_projectile_type::pipebomb, 1.0f, 0.11f, 2.0f);
         break;
-    }
 
     case TF_WEAPON_PIPEBOMBLAUNCHER:
-    {
-        const float charge_rate = g_tf2.attrib_hook_value(4.0f, "stickybomb_charge_rate", weapon);
-
-        info.type = e_projectile_type::pipebomb_remote;
-        info.speed = math::remap_clamped(charge, 0.0f, charge_rate, 900.0f, 2400.0f);
-        info.gravity_mod = 1.0f;
-        info.drag_loss = 0.16f;
-        info.max_time = 2.0f;
-        info.lobbed = true;
+        // the game's speed already follows the current charge
+        setup_lobbed(e_projectile_type::pipebomb_remote, 1.0f, 0.16f, 2.0f);
         info.sticky = true;
         info.tap_fire = true;
-
-        offset = vec3(16.0f, 8.0f, -6.0f);
-        converge = false;
         break;
-    }
 
     case TF_WEAPON_CANNON:
-        info.type = e_projectile_type::cannonball;
-        info.speed = 1454.0f;
-        info.gravity_mod = 1.0f;
-        info.drag_loss = 0.35f;
-        info.max_time = 0.95f;
-        info.lobbed = true;
+        setup_lobbed(e_projectile_type::cannonball, 1.0f, 0.35f, 0.95f);
         info.tap_fire = true;
+        break;
 
-        offset = vec3(16.0f, 8.0f, -6.0f);
-        converge = false;
+    // thrown physics objects: jars, cleaver, brick, mirv
+    case TF_WEAPON_JAR:
+    case TF_WEAPON_JAR_MILK:
+    case TF_WEAPON_JAR_GAS:
+    case TF_WEAPON_CLEAVER:
+    case TF_WEAPON_GRENADE_MIRV:
+    case TF_WEAPON_GRENADE_MIRV_DEMOMAN:
+    case TF2C_WEAPON_BRICK:
+        setup_lobbed(e_projectile_type::throwable, 1.0f, 0.0f, 3.0f);
+        info.no_spin = true;
         break;
 
     case TF_WEAPON_FLAREGUN:
@@ -126,7 +142,7 @@ bool c_projectile_simulation::get_info(c_entity* player, c_weapon* weapon, const
         const bool revenge = weapon->get_weapon_id() == TF_WEAPON_FLAREGUN_REVENGE;
 
         info.type = e_projectile_type::flare;
-        info.speed = revenge ? 3000.0f : 2000.0f;
+        info.speed = scaled_speed(revenge ? 3000.0f : 2000.0f);
         info.gravity_mod = revenge ? 0.45f : 0.3f;
         info.no_spin = true;
         info.hull_mins = vec3(-8.0f);
@@ -135,32 +151,22 @@ bool c_projectile_simulation::get_info(c_entity* player, c_weapon* weapon, const
     }
 
     case TF_WEAPON_COMPOUND_BOW:
-        info.type = e_projectile_type::arrow;
-        info.speed = 1800.0f + (std::clamp)(charge, 0.0f, 1.0f) * 800.0f;
-        info.gravity_mod = math::remap_clamped(charge, 0.0f, 1.0f, 0.5f, 0.1f);
-        info.no_spin = true;
+        setup_arrow();
         info.tap_fire = true;
-        info.hull_mins = vec3(-6.0f);
-        info.hull_maxs = vec3(6.0f);
-
-        offset = vec3(23.5f, 8.0f, -3.0f);
         break;
 
+    // TF2C's crossbow and rescue ranger speed/gravity scale with charge like the bow;
+    // the tranq fires a dart at 2400 / 0.2. all come straight from the game.
     case TF_WEAPON_CROSSBOW:
     case TF_WEAPON_SHOTGUN_BUILDING_RESCUE:
-        info.type = e_projectile_type::arrow;
-        info.speed = 2400.0f;
-        info.gravity_mod = 0.2f;
-        info.no_spin = true;
-        info.hull_mins = vec3(-6.0f);
-        info.hull_maxs = vec3(6.0f);
-
-        offset = vec3(23.5f, 8.0f, -3.0f);
+    case TF_WEAPON_TRANQ:
+        setup_arrow();
         break;
 
     case TF_WEAPON_SYRINGEGUN_MEDIC:
+    case TF_WEAPON_NAILGUN:
         info.type = e_projectile_type::syringe;
-        info.speed = 1000.0f;
+        info.speed = scaled_speed(weapon->get_weapon_id() == TF_WEAPON_NAILGUN ? 2000.0f : 1000.0f);
         info.gravity_mod = 0.3f;
         info.no_spin = true;
         info.hull_mins = vec3(-6.0f);
@@ -172,6 +178,9 @@ bool c_projectile_simulation::get_info(c_entity* player, c_weapon* weapon, const
     default:
         return false;
     }
+
+    if (!(info.speed > 1.0f && info.speed < 100000.0f) || !(info.gravity_mod >= 0.0f && info.gravity_mod < 10.0f))
+        return false;
 
     if (info.lobbed)
     {
@@ -190,7 +199,8 @@ bool c_projectile_simulation::is_heavy(e_projectile_type type) const
 {
     return type == e_projectile_type::pipebomb
         || type == e_projectile_type::pipebomb_remote
-        || type == e_projectile_type::cannonball;
+        || type == e_projectile_type::cannonball
+        || type == e_projectile_type::throwable;
 }
 
 void c_projectile_simulation::setup_object(const projectile_info_t& info, bool no_vec_up)
@@ -201,13 +211,11 @@ void c_projectile_simulation::setup_object(const projectile_info_t& info, bool n
     vec3 velocity = forward * info.speed;
     vec3 spin{};
 
-    if (is_heavy(info.type))
-    {
-        if (!no_vec_up)
-            velocity += up * 200.0f;
+    if (!no_vec_up)
+        velocity += up * info.up_velocity;
 
+    if (is_heavy(info.type))
         spin = vec3(600.0f, -1200.0f, 0.0f);
-    }
 
     if (info.no_spin)
         spin = vec3(0.0f);
