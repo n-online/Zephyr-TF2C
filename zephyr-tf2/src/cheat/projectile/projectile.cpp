@@ -154,12 +154,40 @@ projectile_target_t* c_projectile::get_best_target(c_user_cmd* cmd, c_entity* lo
 
 bool c_projectile::update_weapon_info(c_entity* local, c_weapon* weapon)
 {
-    m_charge = get_charge_time(local, weapon);
+    m_current_charge = get_charge_time(local, weapon);
+    m_required_charge = m_current_charge;
+    m_max_charge = weapon->has_charge_interface() ? weapon->get_charge_max_time() : 0.0f;
+    m_charge = m_current_charge;
 
-    QAngle view{};
-    g_tf2.engine_client->get_view_angles(view);
+    g_tf2.engine_client->get_view_angles(m_view);
 
-    return f::projectile_simulation.get_info(local, weapon, view, m_info, m_charge);
+    return f::projectile_simulation.get_info(local, weapon, m_view, m_info, m_charge);
+}
+
+std::vector<float> c_projectile::get_charge_candidates()
+{
+    std::vector<float> out{ m_current_charge };
+
+    if (!m_info.chargeable || !g_vars->aimbot.projectile.auto_shoot || m_max_charge <= 0.0f)
+        return out;
+
+    constexpr int steps = 10;
+
+    for (int i = 1; i <= steps; i++)
+    {
+        const float charge = m_max_charge * static_cast<float>(i) / steps;
+
+        if (charge > m_current_charge + 0.001f)
+            out.push_back(charge);
+    }
+
+    return out;
+}
+
+void c_projectile::set_charge(c_entity* local, c_weapon* weapon, float charge)
+{
+    m_charge = charge;
+    f::projectile_simulation.get_info(local, weapon, m_view, m_info, charge);
 }
 
 bool c_projectile::get_launch_info(c_entity* local, c_weapon* weapon, const vec3& angles, projectile_info_t& out)
@@ -174,19 +202,20 @@ float c_projectile::get_time(c_entity* local)
 
 float c_projectile::get_charge_time(c_entity* local, c_weapon* weapon)
 {
-    float now = get_time(local);
-
-    if (m_press_time >= 0.0f && (m_buttons_old & IN_ATTACK))
-        return now - m_press_time;
-
-    int id = weapon->get_weapon_id();
-
-    if (id != TF_WEAPON_COMPOUND_BOW && id != TF_WEAPON_PIPEBOMBLAUNCHER)
+    if (!weapon->has_charge_interface())
         return 0.0f;
 
-    float began = weapon->get_charge_begin_time();
+    const float now = get_time(local);
+    const float began = weapon->get_charge_begin();
 
-    return began > 0.0f ? now - began : 0.0f;
+    if (began > 0.0f)
+        return (std::max)(0.0f, now - began);
+
+    // we pressed attack ourselves but the game hasn't started the charge yet
+    if (m_press_time >= 0.0f && (m_buttons_old & IN_ATTACK))
+        return (std::max)(0.0f, now - m_press_time);
+
+    return 0.0f;
 }
 
 vec3 c_projectile::get_launch_origin(c_entity* local, c_weapon* weapon)
@@ -458,66 +487,94 @@ bool c_projectile::solve_player(c_entity* local, c_weapon* weapon, const vec3& f
     if (!f::movement_simulation.initialize(target.entity))
         return false;
 
+    // simulate the target once; every charge candidate reuses the same path
+    std::vector<vec3> starts{}, feet_path{};
+    starts.reserve(max_ticks);
+    feet_path.reserve(max_ticks);
+
+    for (int tick = 0; tick < max_ticks; tick++)
+    {
+        starts.push_back(f::movement_simulation.get_origin());
+        f::movement_simulation.run_tick();
+        feet_path.push_back(f::movement_simulation.get_origin());
+    }
+
+    const float current_charge = m_charge;
     bool solved = false;
 
-    for (int tick = 0; tick < max_ticks && !solved; tick++)
+    for (float charge : get_charge_candidates())
     {
-        m_path.push_back(f::movement_simulation.get_origin());
+        if (charge != m_charge)
+            set_charge(local, weapon, charge);
 
-        f::movement_simulation.run_tick();
-
-        vec3 feet = f::movement_simulation.get_origin();
-
-        bool automatic = false;
-        int zone = get_aim_zone(id, on_ground, automatic);
-
-        vec3 point = get_zone_position(feet, target.entity, zone, automatic, id, ducked);
-        float flight_time = 0.0f;
-
-        if (!get_launch_angle(from, point, target.angle_to, flight_time))
-            continue;
-
-        target.time_to_target = flight_time;
-
-        int arrival = get_arrival_tick(local, flight_time, tick, true);
-
-        if (arrival != tick && arrival != tick - 1)
-            continue;
-
-        if (is_path_clear(local, weapon, point, target, flight_time) && has_hit_chance(local, weapon, from, point, target))
+        for (int tick = 0; tick < max_ticks && !solved; tick++)
         {
-            target.position = point;
-            finish_path(target.entity, feet);
-            solved = true;
-            continue;
+            const vec3& feet = feet_path[tick];
+
+            bool automatic = false;
+            int zone = get_aim_zone(id, on_ground, automatic);
+
+            vec3 point = get_zone_position(feet, target.entity, zone, automatic, id, ducked);
+            float flight_time = 0.0f;
+
+            if (!get_launch_angle(from, point, target.angle_to, flight_time))
+                continue;
+
+            target.time_to_target = flight_time;
+
+            int arrival = get_arrival_tick(local, flight_time, tick, true);
+
+            if (arrival != tick && arrival != tick - 1)
+                continue;
+
+            if (is_path_clear(local, weapon, point, target, flight_time) && has_hit_chance(local, weapon, from, point, target))
+            {
+                target.position = point;
+                solved = true;
+            }
+            else if (multipoint)
+            {
+                for (int other = 0; other < 3 && !solved; other++)
+                {
+                    if (other == zone)
+                        continue;
+
+                    vec3 alt = get_zone_position(feet, target.entity, other, false, id, ducked);
+
+                    if (!get_launch_angle(from, alt, target.angle_to, target.time_to_target))
+                        continue;
+
+                    if (!is_path_clear(local, weapon, alt, target, target.time_to_target) || !has_hit_chance(local, weapon, from, alt, target))
+                        continue;
+
+                    target.position = alt;
+                    solved = true;
+                }
+            }
+
+            if (solved)
+            {
+                m_path.assign(starts.begin(), starts.begin() + tick + 1);
+                finish_path(target.entity, feet);
+            }
         }
 
-        if (!multipoint)
-            continue;
-
-        for (int other = 0; other < 3 && !solved; other++)
+        if (solved)
         {
-            if (other == zone)
-                continue;
-
-            vec3 alt = get_zone_position(feet, target.entity, other, false, id, ducked);
-
-            if (!get_launch_angle(from, alt, target.angle_to, target.time_to_target))
-                continue;
-
-            if (!is_path_clear(local, weapon, alt, target, target.time_to_target) || !has_hit_chance(local, weapon, from, alt, target))
-                continue;
-
-            target.position = alt;
-            finish_path(target.entity, feet);
-            solved = true;
+            m_required_charge = charge;
+            break;
         }
     }
 
     f::movement_simulation.restore();
 
     if (!solved)
+    {
         m_path.clear();
+
+        if (m_charge != current_charge)
+            set_charge(local, weapon, current_charge);
+    }
 
     return solved;
 }
@@ -526,17 +583,34 @@ bool c_projectile::solve_building(c_entity* local, c_weapon* weapon, const vec3&
 {
     int max_ticks = g_tf2.time_to_ticks(g_vars->aimbot.projectile.max_simulation_time);
 
-    float flight_time = 0.0f;
+    const float current_charge = m_charge;
 
-    if (!get_launch_angle(from, target.position, target.angle_to, flight_time))
-        return false;
+    for (float charge : get_charge_candidates())
+    {
+        if (charge != m_charge)
+            set_charge(local, weapon, charge);
 
-    target.time_to_target = flight_time;
+        float flight_time = 0.0f;
 
-    if (get_arrival_tick(local, flight_time, 0, false) > max_ticks)
-        return false;
+        if (!get_launch_angle(from, target.position, target.angle_to, flight_time))
+            continue;
 
-    return is_path_clear(local, weapon, target.position, target, flight_time) && has_hit_chance(local, weapon, from, target.position, target);
+        target.time_to_target = flight_time;
+
+        if (get_arrival_tick(local, flight_time, 0, false) > max_ticks)
+            continue;
+
+        if (is_path_clear(local, weapon, target.position, target, flight_time) && has_hit_chance(local, weapon, from, target.position, target))
+        {
+            m_required_charge = charge;
+            return true;
+        }
+    }
+
+    if (m_charge != current_charge)
+        set_charge(local, weapon, current_charge);
+
+    return false;
 }
 
 void c_projectile::update_trigger(c_user_cmd* cmd, c_weapon* weapon)
@@ -551,10 +625,23 @@ void c_projectile::update_trigger(c_user_cmd* cmd, c_weapon* weapon)
     {
         m_hold_ticks++;
 
-        int id = weapon->get_weapon_id();
+        bool ready = false;
 
-        bool charging = id == TF_WEAPON_CANNON || weapon->get_charge_begin_time() > 0.0f;
-        bool ready = m_hold_ticks >= 3 && (charging || m_hold_ticks >= 5);
+        if (m_info.chargeable)
+        {
+            // keep charging until we reach the charge the solution was built for
+            const float half_tick = g_tf2.tick_interval() * 0.5f;
+
+            ready = m_current_charge + half_tick >= m_required_charge
+                || (m_max_charge > 0.0f && m_current_charge >= m_max_charge);
+        }
+        else
+        {
+            int id = weapon->get_weapon_id();
+
+            bool charging = id == TF_WEAPON_CANNON || weapon->get_charge_begin_time() > 0.0f;
+            ready = m_hold_ticks >= 3 && (charging || m_hold_ticks >= 5);
+        }
 
         if (!ready)
         {

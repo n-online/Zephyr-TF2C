@@ -146,6 +146,24 @@ public:
 		return memory::find_vfunc<float(__fastcall*)(void*)>(this, 527)(this);
 	}
 
+	bool has_charge_interface()
+	{
+		const int id = get_weapon_id();
+		return id == TF_WEAPON_COMPOUND_BOW || id == TF_WEAPON_PIPEBOMBLAUNCHER;
+	}
+
+	float get_charge_begin()
+	{
+		void* charge = reinterpret_cast<void*>(reinterpret_cast<uptr>(this) + 0x12A8);
+		return memory::find_vfunc<float(__fastcall*)(void*)>(charge, 2)(charge);
+	}
+
+	float get_charge_max_time()
+	{
+		void* charge = reinterpret_cast<void*>(reinterpret_cast<uptr>(this) + 0x12A8);
+		return memory::find_vfunc<float(__fastcall*)(void*)>(charge, 3)(charge);
+	}
+
 	void get_spread_angles(vec3& out);
 	void update_all_viewmodel_addons();
 

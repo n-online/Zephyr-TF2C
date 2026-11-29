@@ -18,6 +18,16 @@ void c_projectile_simulation::get_fire_setup(c_entity* player, const vec3& offse
     math::vector_angles((eye_pos + (forward * 2000.0f)) - info.position, info.angles);
 }
 
+float c_projectile_simulation::get_charge_ratio(c_weapon* weapon, float charge)
+{
+    const float max_time = weapon->get_charge_max_time();
+
+    if (max_time <= 0.0f)
+        return charge >= 0.0f ? 1.0f : 0.0f;
+
+    return (std::clamp)(charge / max_time, 0.0f, 1.0f);
+}
+
 bool c_projectile_simulation::get_info(c_entity* player, c_weapon* weapon, const vec3& angles, projectile_info_t& out, float charge)
 {
     if (!player || !weapon)
@@ -113,11 +123,18 @@ bool c_projectile_simulation::get_info(c_entity* player, c_weapon* weapon, const
         break;
 
     case TF_WEAPON_PIPEBOMBLAUNCHER:
-        // the game's speed already follows the current charge
+    {
         setup_lobbed(e_projectile_type::pipebomb_remote, 1.0f, 0.16f, 2.0f);
+
+        const float base = g_tf2.attrib_hook_value(900.0f, "mult_projectile_speed", weapon);
+        const bool no_extra = g_tf2.attrib_hook_value(0.0f, "chargeweapon_no_extra_speed", weapon) != 0.0f;
+
+        info.speed = no_extra ? base : base + get_charge_ratio(weapon, charge) * (2400.0f - base);
         info.sticky = true;
         info.tap_fire = true;
+        info.chargeable = true;
         break;
+    }
 
     case TF_WEAPON_CANNON:
         setup_lobbed(e_projectile_type::cannonball, 1.0f, 0.35f, 0.95f);
@@ -151,9 +168,19 @@ bool c_projectile_simulation::get_info(c_entity* player, c_weapon* weapon, const
     }
 
     case TF_WEAPON_COMPOUND_BOW:
+    {
         setup_arrow();
+
+        const float ratio = get_charge_ratio(weapon, charge);
+        const float base = g_tf2.attrib_hook_value(1800.0f, "mult_projectile_speed", weapon);
+        const bool no_extra = g_tf2.attrib_hook_value(0.0f, "chargeweapon_no_extra_speed", weapon) != 0.0f;
+
+        info.speed = no_extra ? base : base + ratio * (2600.0f - base);
+        info.gravity_mod = 0.5f - ratio * 0.4f;
         info.tap_fire = true;
+        info.chargeable = true;
         break;
+    }
 
     // TF2C's crossbow and rescue ranger speed/gravity scale with charge like the bow;
     // the tranq fires a dart at 2400 / 0.2. all come straight from the game.

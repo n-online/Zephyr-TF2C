@@ -38,6 +38,8 @@ struct projectile_info_t
     bool flamethrower = false;
     bool sticky = false;
     bool tap_fire = false;
+
+    bool chargeable = false;
 };
 
 struct projectile_simulation_state_t
@@ -56,6 +58,8 @@ class c_projectile_simulation
 {
 public:
     bool get_info(c_entity* player, c_weapon* weapon, const vec3& angles, projectile_info_t& out, float charge = 0.0f);
+
+    float get_charge_ratio(c_weapon* weapon, float charge);
 
     bool initialize(const projectile_info_t& info, bool no_vec_up = false);
 

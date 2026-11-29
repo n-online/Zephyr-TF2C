@@ -34,6 +34,9 @@ private:
     float get_charge_time(c_entity* local, c_weapon* weapon);
     float get_time(c_entity* local);
 
+    std::vector<float> get_charge_candidates();
+    void set_charge(c_entity* local, c_weapon* weapon, float charge);
+
     int get_aim_zone(int weapon_id, bool on_ground, bool& automatic);
     vec3 get_zone_position(const vec3& feet, c_entity* target, int zone, bool automatic, int weapon_id, bool ducked);
 
@@ -56,7 +59,14 @@ private:
     bool is_visible(c_entity* local, c_entity* target, const vec3& end);
 
     projectile_info_t m_info{};
+
     float m_charge = 0.0f;
+
+    float m_current_charge = 0.0f;
+    float m_required_charge = 0.0f;
+    float m_max_charge = 0.0f;
+
+    QAngle m_view{};
 
     std::vector<vec3> m_path{};
     vec3 m_path_mins{};
