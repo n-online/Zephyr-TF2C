@@ -538,17 +538,19 @@ bool c_projectile::solve_player(c_entity* local, c_weapon* weapon, const vec3& f
     if (!f::movement_simulation.initialize(target.entity))
         return false;
 
-    // simulate the target once; every charge candidate reuses the same path
     std::vector<vec3> starts{}, feet_path{};
     starts.reserve(max_ticks);
     feet_path.reserve(max_ticks);
 
-    for (int tick = 0; tick < max_ticks; tick++)
-    {
-        starts.push_back(f::movement_simulation.get_origin());
-        f::movement_simulation.run_tick(g_tf2.ticks_to_time(tick));
-        feet_path.push_back(f::movement_simulation.get_origin());
-    }
+    auto simulate_to = [&](int tick)
+        {
+            while (static_cast<int>(feet_path.size()) <= tick)
+            {
+                starts.push_back(f::movement_simulation.get_origin());
+                f::movement_simulation.run_tick(g_tf2.ticks_to_time(static_cast<int>(feet_path.size())));
+                feet_path.push_back(f::movement_simulation.get_origin());
+            }
+        };
 
     const float current_charge = m_charge;
     bool solved = false;
@@ -560,7 +562,9 @@ bool c_projectile::solve_player(c_entity* local, c_weapon* weapon, const vec3& f
 
         for (int tick = 0; tick < max_ticks && !solved; tick++)
         {
-            const vec3& feet = feet_path[tick];
+            simulate_to(tick);
+
+            const vec3 feet = feet_path[tick];
 
             bool automatic = false;
             int zone = get_aim_zone(id, on_ground, automatic);
