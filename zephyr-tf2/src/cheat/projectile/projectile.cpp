@@ -10,7 +10,12 @@ public:
         if (!entity)
             return false;
 
-        switch (entity->get_client_class()->get_class())
+        auto client_class = entity->get_client_class();
+
+        if (!client_class)
+            return false;
+
+        switch (client_class->get_class())
         {
         case e_class_ids::CTFPlayer:
         case e_class_ids::CObjectSentrygun:

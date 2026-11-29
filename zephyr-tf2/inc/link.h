@@ -94,7 +94,7 @@ public:
     uptr c_weapon_gun_get_weapon_spread;
     uptr c_base_player_get_ammo_count;
     uptr c_base_player_is_friend;
-    uptr attrib_hook_value;
+    uptr alloc_pooled_string;
     uptr tf_calculate_max_speed;
     uptr c_base_player_calc_view;
 };

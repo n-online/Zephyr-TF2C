@@ -49,7 +49,7 @@ void c_tf2::get_signatures()
 
     g_sigs->c_base_player_get_ammo_count = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 ? 57 48 83 EC 20 48 63 DA 48 8B F9 85 D2");
     g_sigs->c_base_player_is_friend = memory::find_pattern<uptr>("client.dll", "40 57 48 81 EC ? ? ? ? 48 8B FA E8");
-    g_sigs->attrib_hook_value = memory::find_pattern<uptr>("client.dll", "4C 8B DC 49 89 5B ? 49 89 6B ? 56 57 41 54 41 56 41 57 48 83 EC 60 48 8B 3D ? ? ? ?");
+    g_sigs->alloc_pooled_string = memory::find_pattern<uptr>("client.dll", "4C 8B C1 48 8B D1 48 8D 0D ? ? ? ? E9 ? ? ? ? CC");
     g_sigs->tf_calculate_max_speed = memory::find_pattern<uptr>("client.dll", "88 54 24 ? 57 41 55 41 56 48 81 EC ? ? ? ?");
     g_sigs->c_base_player_calc_view = memory::find_pattern<uptr>("client.dll", "40 57 48 83 EC ? 44 8B 91");
 }
@@ -244,10 +244,26 @@ float c_tf2::get_latency()
 
 float c_tf2::attrib_hook_value(float value, const char* name, void* entity)
 {
-    if (!g_sigs->attrib_hook_value || !entity)
+    constexpr uptr attributes_offset = 0xB8;
+    constexpr int apply_attribute_float_index = 16;
+
+    if (!g_sigs->alloc_pooled_string || !entity || !name)
         return value;
 
-    using fn = float(__fastcall*)(float, const char*, void*, void*, bool);
+    void* iface = *reinterpret_cast<void**>(reinterpret_cast<uptr>(entity) + attributes_offset);
 
-    return reinterpret_cast<fn>(g_sigs->attrib_hook_value)(value, name, entity, nullptr, true);
+    if (!iface)
+        return value;
+
+    void* manager = memory::find_vfunc<void* (__fastcall*)(void*)>(iface, 0)(iface);
+
+    if (!manager)
+        return value;
+
+    using alloc_fn = const char* (__fastcall*)(const char*);
+    using apply_fn = float(__fastcall*)(void*, float, void*, const char*, void*);
+
+    const char* pooled = reinterpret_cast<alloc_fn>(g_sigs->alloc_pooled_string)(name);
+
+    return memory::find_vfunc<apply_fn>(manager, apply_attribute_float_index)(manager, value, entity, pooled, nullptr);
 }
