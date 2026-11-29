@@ -203,13 +203,27 @@ float c_projectile::get_time(c_entity* local)
 float c_projectile::get_charge_time(c_entity* local, c_weapon* weapon)
 {
     if (!weapon->has_charge_interface())
+    {
+        m_charge_begin = 0.0f;
         return 0.0f;
+    }
+
+    if (weapon != m_charge_weapon)
+    {
+        m_charge_weapon = weapon;
+        m_charge_begin = 0.0f;
+    }
 
     const float now = get_time(local);
     const float began = weapon->get_charge_begin();
 
     if (began > 0.0f)
-        return (std::max)(0.0f, now - began);
+        m_charge_begin = began;
+    else if (!(m_buttons_old & IN_ATTACK))
+        m_charge_begin = 0.0f;
+
+    if (m_charge_begin > 0.0f)
+        return (std::max)(0.0f, now - m_charge_begin);
 
     // we pressed attack ourselves but the game hasn't started the charge yet
     if (m_press_time >= 0.0f && (m_buttons_old & IN_ATTACK))

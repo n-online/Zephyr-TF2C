@@ -66,6 +66,9 @@ private:
     float m_required_charge = 0.0f;
     float m_max_charge = 0.0f;
 
+    float m_charge_begin = 0.0f;
+    c_weapon* m_charge_weapon = nullptr;
+
     QAngle m_view{};
 
     std::vector<vec3> m_path{};
