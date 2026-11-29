@@ -184,9 +184,6 @@ static void draw_esp_tab(const ImVec4& accent, float col_w, float col_h, float g
             FlatMultiCombo("targets", targets, IM_ARRAYSIZE(targets), accent);
             FlatCheckbox("through walls", &cfg.through_walls, accent);
             FlatSliderFloat("alpha", &cfg.alpha, 0.f, 1.f, "%.2f", accent);
-
-            if (cfg.through_walls)
-                FlatSliderFloat("occluded alpha", &cfg.occluded_alpha, 0.f, 1.f, "%.2f", accent);
         }
         EndSection();
     }

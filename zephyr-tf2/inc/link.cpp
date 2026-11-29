@@ -57,6 +57,10 @@ void c_tf2::get_signatures()
     g_sigs->key_values_alloc = memory::find_pattern<uptr>("client.dll", "40 53 48 83 EC 20 48 8B D9 FF 15 ? ? ? ? 48 8B C8 48 8B 10 4C 8B 42 08");
     g_sigs->key_values_ctor = memory::find_pattern<uptr>("client.dll", "40 53 48 83 EC 20 48 8B D9 C7 01 FF FF FF FF C6 41 20 00");
     g_sigs->key_values_set_string = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 18 55 48 83 EC 20 49");
+    g_sigs->particle_draw_render_cache = memory::find_pattern<uptr>("client.dll", "48 8B C4 88 50 ? 48 89 48 ? 55 57");
+
+    if (const auto view_id_ref = memory::find_pattern<uptr>("client.dll", "89 2D ? ? ? ? FF 50 18 48 8B 03"))
+        g_sigs->current_view_id = memory::rel2abs(view_id_ref + 2);
 }
 
 bool c_tf2::w2s(const vec3& origin, vec2& project)

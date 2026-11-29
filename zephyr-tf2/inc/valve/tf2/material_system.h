@@ -70,6 +70,7 @@ public:
 	void release() { memory::find_vfunc<int(__fastcall*)(void*)>(this, 1)(this); }
 
 	void set_render_target(i_texture* texture) { memory::find_vfunc<void(__fastcall*)(void*, i_texture*)>(this, 6)(this, texture); }
+	void depth_range(float z_near, float z_far) { memory::find_vfunc<void(__fastcall*)(void*, float, float)>(this, 11)(this, z_near, z_far); }
 	void clear_buffers(bool color, bool depth, bool stencil = false) { memory::find_vfunc<void(__fastcall*)(void*, bool, bool, bool)>(this, 12)(this, color, depth, stencil); }
 	void viewport(int x, int y, int w, int h) { memory::find_vfunc<void(__fastcall*)(void*, int, int, int, int)>(this, 38)(this, x, y, w, h); }
 	void clear_color4ub(unsigned char r, unsigned char g, unsigned char b, unsigned char a) { memory::find_vfunc<void(__fastcall*)(void*, unsigned char, unsigned char, unsigned char, unsigned char)>(this, 73)(this, r, g, b, a); }

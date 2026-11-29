@@ -105,6 +105,8 @@ public:
     uptr key_values_alloc;
     uptr key_values_ctor;
     uptr key_values_set_string;
+    uptr particle_draw_render_cache;
+    uptr current_view_id;
 };
 
 class c_config {
@@ -218,7 +220,6 @@ public:
         c_config_var<bool> ignore_teammates{ "chams.ignore_teammates", true };
         c_config_var<bool> through_walls{ "chams.through_walls", true };
         c_config_var<float> alpha{ "chams.alpha", 1.0f };
-        c_config_var<float> occluded_alpha{ "chams.occluded_alpha", 1.0f };
     } chams;
 
     struct {

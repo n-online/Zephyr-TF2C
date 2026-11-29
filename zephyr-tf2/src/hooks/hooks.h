@@ -26,6 +26,7 @@ namespace hooks
 	namespace model_render
 	{
 		void __fastcall draw_model_execute(void* this_ptr, const void* state, const model_render_info_t* info, matrix3x4* bone_to_world);
+		void __fastcall draw_render_cache(void* this_ptr, bool shadow_depth);
 
 		void	startup();
 		void    shutdown();

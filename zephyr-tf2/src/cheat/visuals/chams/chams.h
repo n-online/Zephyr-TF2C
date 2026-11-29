@@ -9,17 +9,19 @@ class c_chams
 {
 public:
 	void update();
-	bool draw_model_execute(int entity_index, const std::function<void()>& original);
+	void render();
+	bool draw_model_execute(int entity_index, int flags, const std::function<void()>& original);
 
 private:
 	bool initialize();
-	i_material* create_flat(const char* name, bool ignore_z);
 
 	std::unordered_map<int, ImVec4> m_targets{};
 
 	i_material* m_flat = nullptr;
-	i_material* m_flat_ignorez = nullptr;
 	bool m_failed = false;
+	bool m_rendering = false;
+	bool m_drew_this_frame = false;
+	bool m_drew_last_frame = false;
 };
 
 singleton_feature(chams, c_chams);

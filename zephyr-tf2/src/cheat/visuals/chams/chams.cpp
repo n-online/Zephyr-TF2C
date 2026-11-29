@@ -5,28 +5,12 @@
 // TODO: add more cham options (maybe)
 // wouldn't hurt to add shaded or something like that
 
-i_material* c_chams::create_flat(const char* name, bool ignore_z)
-{
-	auto kv = g_tf2.create_key_values("UnlitGeneric");
-
-	if (!kv)
-		return nullptr;
-
-	g_tf2.key_values_set_string(kv, "$basetexture", "vgui/white");
-	g_tf2.key_values_set_string(kv, "$model", "1");
-	g_tf2.key_values_set_string(kv, "$nodecal", "1");
-	g_tf2.key_values_set_string(kv, "$nofog", "1");
-	g_tf2.key_values_set_string(kv, "$ignorez", ignore_z ? "1" : "0");
-
-	return g_tf2.material_system->create_material(name, kv);
-}
-
 bool c_chams::initialize()
 {
 	if (m_failed)
 		return false;
 
-	if (m_flat && m_flat_ignorez)
+	if (m_flat)
 		return true;
 
 	if (!g_tf2.material_system || !g_tf2.studio_render || !g_tf2.render_view)
@@ -35,13 +19,25 @@ bool c_chams::initialize()
 		return false;
 	}
 
+	auto kv = g_tf2.create_key_values("VertexLitGeneric");
+
+	if (!kv)
+	{
+		m_failed = true;
+		return false;
+	}
+
+	g_tf2.key_values_set_string(kv, "$basetexture", "vgui/white_additive");
+	g_tf2.key_values_set_string(kv, "$bumpmap", "vgui/white_additive");
+	g_tf2.key_values_set_string(kv, "$selfillum", "1");
+	g_tf2.key_values_set_string(kv, "$selfillumFresnel", "1");
+	g_tf2.key_values_set_string(kv, "$selfillumFresnelMinMaxExp", "[0.4999 0.5 1]");
+	g_tf2.key_values_set_string(kv, "$nodecal", "1");
+	g_tf2.key_values_set_string(kv, "$model", "1");
+
+	m_flat = g_tf2.material_system->create_material("zephyr_chams_flat", kv);
+
 	if (!m_flat)
-		m_flat = create_flat("zephyr_chams_flat", false);
-
-	if (!m_flat_ignorez)
-		m_flat_ignorez = create_flat("zephyr_chams_flat_ignorez", true);
-
-	if (!m_flat || !m_flat_ignorez)
 	{
 		m_failed = true;
 		return false;
@@ -53,6 +49,9 @@ bool c_chams::initialize()
 void c_chams::update()
 {
 	auto& cfg = g_vars->chams;
+
+	m_drew_last_frame = m_drew_this_frame;
+	m_drew_this_frame = false;
 
 	m_targets.clear();
 
@@ -72,15 +71,41 @@ void c_chams::update()
 		m_targets[target.entity->entidx()] = target.color;
 }
 
-bool c_chams::draw_model_execute(int entity_index, const std::function<void()>& original)
+void c_chams::render()
 {
-	if (m_targets.empty() || f::glow.is_rendering())
+	if (m_targets.empty() || m_drew_this_frame || !g_tf2.entity_list)
+		return;
+
+	m_drew_this_frame = true;
+	m_rendering = true;
+
+	for (const auto& [index, color] : m_targets)
+	{
+		auto client_entity = g_tf2.entity_list->get_client_entity(index);
+
+		if (!client_entity)
+			continue;
+
+		client_entity->as<c_entity>()->draw_model(STUDIO_RENDER);
+	}
+
+	m_rendering = false;
+}
+
+bool c_chams::draw_model_execute(int entity_index, int flags, const std::function<void()>& original)
+{
+	constexpr int shadow_flags = 0x40000000 | 0x20000000 | 0x08000000;
+
+	if (m_targets.empty() || f::glow.is_rendering() || (flags & shadow_flags))
 		return false;
 
 	auto it = m_targets.find(entity_index);
 
 	if (it == m_targets.end())
 		return false;
+
+	if (!m_rendering)
+		return m_drew_last_frame;
 
 	auto& cfg = g_vars->chams;
 	const ImVec4& color = it->second;
@@ -89,22 +114,27 @@ bool c_chams::draw_model_execute(int entity_index, const std::function<void()>& 
 	g_tf2.render_view->get_color_modulation(original_color);
 	const float original_blend = g_tf2.render_view->get_blend();
 
-	if (cfg.through_walls)
-	{
-		const float occluded[3]{ color.x * 0.5f, color.y * 0.5f, color.z * 0.5f };
+	const float modulation[3]{ color.x, color.y, color.z };
+	const float alpha = (std::clamp)(cfg.alpha.value, 0.0f, 1.0f);
 
-		g_tf2.studio_render->forced_material_override(m_flat_ignorez);
-		g_tf2.render_view->set_color_modulation(occluded);
-		g_tf2.render_view->set_blend(cfg.occluded_alpha);
-		original();
-	}
-
-	const float visible[3]{ color.x, color.y, color.z };
+	auto rc = cfg.through_walls ? g_tf2.material_system->get_render_context() : nullptr;
 
 	g_tf2.studio_render->forced_material_override(m_flat);
-	g_tf2.render_view->set_color_modulation(visible);
-	g_tf2.render_view->set_blend(cfg.alpha);
+	g_tf2.render_view->set_color_modulation(modulation);
+
+	if (alpha < 1.0f)
+		g_tf2.render_view->set_blend(alpha);
+
+	if (rc)
+		rc->depth_range(0.0f, 0.2f);
+
 	original();
+
+	if (rc)
+	{
+		rc->depth_range(0.0f, 1.0f);
+		rc->release();
+	}
 
 	g_tf2.studio_render->forced_material_override(nullptr);
 	g_tf2.render_view->set_color_modulation(original_color);
