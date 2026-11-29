@@ -23,6 +23,14 @@ namespace hooks
 		void    shutdown();
 	}
 
+	namespace model_render
+	{
+		void __fastcall draw_model_execute(void* this_ptr, const void* state, const model_render_info_t* info, matrix3x4* bone_to_world);
+
+		void	startup();
+		void    shutdown();
+	}
+
 	namespace death_notice
 	{
 		void __fastcall retire_death_notices(void* this_ptr);

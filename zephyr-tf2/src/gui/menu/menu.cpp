@@ -157,16 +157,40 @@ static void draw_esp_tab(const ImVec4& accent, float col_w, float col_h, float g
 
     SameLine(0.f, gap);
 
-    BeginSection("buildings", ImVec2(col_w, section_fit), accent);
+    BeginGroup();
     {
-        auto& cfg = g_vars->esp.buildings;
-        FlatCheckbox("box", &cfg.box, accent);
-        FlatCheckbox("name", &cfg.name, accent);
-        FlatCheckbox("health bar", &cfg.healthbar, accent);
-        FlatCheckbox("distance", &cfg.distance, accent);
-        FlatCheckbox("team check", &cfg.team_check, accent);
+        BeginSection("buildings", ImVec2(col_w, section_fit), accent);
+        {
+            auto& cfg = g_vars->esp.buildings;
+            FlatCheckbox("box", &cfg.box, accent);
+            FlatCheckbox("name", &cfg.name, accent);
+            FlatCheckbox("health bar", &cfg.healthbar, accent);
+            FlatCheckbox("distance", &cfg.distance, accent);
+            FlatCheckbox("team check", &cfg.team_check, accent);
+        }
+        EndSection();
+
+        BeginSection("chams", ImVec2(col_w, section_fit), accent);
+        {
+            auto& cfg = g_vars->chams;
+
+            const combo_item_t targets[] = {
+                { "players", &cfg.players },
+                { "buildings", &cfg.buildings },
+                { "ignore teammates", &cfg.ignore_teammates },
+            };
+
+            FlatCheckbox("enabled", &cfg.enabled, accent);
+            FlatMultiCombo("targets", targets, IM_ARRAYSIZE(targets), accent);
+            FlatCheckbox("through walls", &cfg.through_walls, accent);
+            FlatSliderFloat("alpha", &cfg.alpha, 0.f, 1.f, "%.2f", accent);
+
+            if (cfg.through_walls)
+                FlatSliderFloat("occluded alpha", &cfg.occluded_alpha, 0.f, 1.f, "%.2f", accent);
+        }
+        EndSection();
     }
-    EndSection();
+    EndGroup();
 }
 
 static void draw_misc_tab(const ImVec4& accent, float col_w, float col_h, float gap)

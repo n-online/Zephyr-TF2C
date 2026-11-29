@@ -31,6 +31,30 @@ inline constexpr unsigned int CREATERENDERTARGETFLAGS_HDR = 0x1;
 
 class i_material;
 class key_values;
+class i_client_renderable;
+struct model_t;
+
+struct model_render_info_t
+{
+	Vector origin;
+	QAngle angles;
+	i_client_renderable* renderable;
+	const model_t* model;
+	const matrix3x4* model_to_world;
+	const matrix3x4* lighting_offset;
+	const Vector* lighting_origin;
+	int flags;
+	int entity_index;
+	int skin;
+	int body;
+	int hitboxset;
+	unsigned short instance;
+};
+
+static_assert(offsetof(model_render_info_t, renderable) == 0x18);
+static_assert(offsetof(model_render_info_t, entity_index) == 0x44);
+
+class i_v_model_render {};
 
 class i_texture
 {
@@ -67,6 +91,9 @@ public:
 	void set_stencil_reference_value(int ref) { memory::find_vfunc<void(__fastcall*)(void*, int)>(this, 122)(this, ref); }
 	void set_stencil_test_mask(unsigned int mask) { memory::find_vfunc<void(__fastcall*)(void*, unsigned int)>(this, 123)(this, mask); }
 	void set_stencil_write_mask(unsigned int mask) { memory::find_vfunc<void(__fastcall*)(void*, unsigned int)>(this, 124)(this, mask); }
+
+	void override_alpha_write_enable(bool override_enable, bool enable) { memory::find_vfunc<void(__fastcall*)(void*, bool, bool)>(this, 193)(this, override_enable, enable); }
+	void override_color_write_enable(bool override_enable, bool enable) { memory::find_vfunc<void(__fastcall*)(void*, bool, bool)>(this, 194)(this, override_enable, enable); }
 };
 
 struct stencil_state_t

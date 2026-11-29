@@ -57,6 +57,7 @@ public:
     i_material_system* material_system = nullptr;
     i_studio_render* studio_render = nullptr;
     i_v_render_view* render_view = nullptr;
+    i_v_model_render* model_render = nullptr;
 
     void get_interfaces();
 
@@ -209,6 +210,16 @@ public:
         c_config_var<ImVec4> green_color{ "glow.green_color", ImVec4(0.35f, 0.9f, 0.35f, 1.0f) };
         c_config_var<ImVec4> yellow_color{ "glow.yellow_color", ImVec4(1.0f, 0.85f, 0.25f, 1.0f) };
     } glow;
+
+    struct {
+        c_config_var<bool> enabled{ "chams.enabled", false };
+        c_config_var<bool> players{ "chams.players", true };
+        c_config_var<bool> buildings{ "chams.buildings", true };
+        c_config_var<bool> ignore_teammates{ "chams.ignore_teammates", true };
+        c_config_var<bool> through_walls{ "chams.through_walls", true };
+        c_config_var<float> alpha{ "chams.alpha", 1.0f };
+        c_config_var<float> occluded_alpha{ "chams.occluded_alpha", 1.0f };
+    } chams;
 
     struct {
         c_config_var<bool> no_punch{ "removals.no_punch", false };

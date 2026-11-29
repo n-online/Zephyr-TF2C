@@ -28,6 +28,7 @@ void c_tf2::get_interfaces()
     material_system = memory::find_interface<i_material_system*>("materialsystem.dll", "VMaterialSystem082");
     studio_render = memory::find_interface<i_studio_render*>("studiorender.dll", "VStudioRender025");
     render_view = memory::find_interface<i_v_render_view*>("engine.dll", "VEngineRenderView014");
+    model_render = memory::find_interface<i_v_model_render*>("engine.dll", "VEngineModel016");
 
     client_mode = reinterpret_cast<client_mode_shared*>(memory::rel2abs(memory::find_pattern<uptr, 3>("client.dll", "48 8D 1D ? ? ? ? 89 05 ? ? ? ? 48 8B CB E8")));
     global_vars = reinterpret_cast<c_global_vars_base*>(memory::rel2abs(memory::find_pattern<uptr, 3>("engine.dll", "48 8D 05 ? ? ? ? C3 CC CC CC CC CC CC CC CC 48 8B CA")));

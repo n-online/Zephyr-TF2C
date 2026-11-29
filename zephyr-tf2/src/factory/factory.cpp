@@ -32,6 +32,7 @@ void c_hook_manager::startup_hooks() {
 	using namespace hooks;
 
 	client::startup();
+	model_render::startup();
 	death_notice::startup();
 	directx::startup();
 	surface::startup();
@@ -42,6 +43,7 @@ void c_hook_manager::shutdown_hooks() {
 	using namespace hooks;
 
 	client::shutdown();
+	model_render::shutdown();
 	death_notice::shutdown();
 	directx::shutdown();
 	surface::shutdown();

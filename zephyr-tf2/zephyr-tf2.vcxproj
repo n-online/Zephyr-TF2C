@@ -307,6 +307,8 @@
     <ClCompile Include="src\cheat\projectile\simulation\projectile_simulation.cpp" />
     <ClCompile Include="src\cheat\visuals\esp\esp.cpp" />
     <ClCompile Include="src\cheat\visuals\glow\glow.cpp" />
+    <ClCompile Include="src\cheat\visuals\chams\chams.cpp" />
+    <ClCompile Include="src\hooks\lists\model_render.cpp" />
     <ClCompile Include="src\gui\debug\debug.cpp" />
     <ClCompile Include="src\gui\gui.h" />
     <ClCompile Include="src\gui\menu\menu.cpp" />
@@ -378,6 +380,7 @@
     <ClInclude Include="src\cheat\projectile\simulation\projectile_simulation.h" />
     <ClInclude Include="src\cheat\visuals\esp\esp.h" />
     <ClInclude Include="src\cheat\visuals\glow\glow.h" />
+    <ClInclude Include="src\cheat\visuals\chams\chams.h" />
     <ClInclude Include="src\factory\factory.h" />
     <ClInclude Include="src\gui\debug\debug.h" />
     <ClInclude Include="src\gui\menu\components.h" />

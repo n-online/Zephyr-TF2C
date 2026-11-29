@@ -99,6 +99,12 @@
     <ClCompile Include="src\cheat\visuals\glow\glow.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\cheat\visuals\chams\chams.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hooks\lists\model_render.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="inc\includes\imgui\misc\fonts\lucide.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -255,6 +261,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\cheat\visuals\glow\glow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cheat\visuals\chams\chams.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="inc\valve\tf2\material_system.h">

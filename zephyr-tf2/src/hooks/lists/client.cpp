@@ -5,6 +5,7 @@
 #include "../../cheat/movement/movement.h"
 #include "../../cheat/visuals/esp/esp.h"
 #include "../../cheat/visuals/glow/glow.h"
+#include "../../cheat/visuals/chams/chams.h"
 #include "../../cheat/hitscan/hitscan.h"
 #include "../../cheat/melee/melee.h"
 #include "../../gui/gui.h"
@@ -35,6 +36,8 @@ void __fastcall hooks::client::frame_stage_notify(void* this_ptr, frame_stage st
     case FRAME_NET_UPDATE_END:
         break;
     case FRAME_RENDER_START: {
+        f::chams.update();
+
         if (!ctx->screen_width || !ctx->screen_height)
             break;
 

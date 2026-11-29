@@ -5,8 +5,16 @@
 class c_glow
 {
 public:
+	struct target_t
+	{
+		c_entity* entity = nullptr;
+		ImVec4 color{};
+	};
+
 	void render();
+	bool is_rendering() const { return m_rendering; }
 	const ImVec4* get_team_color(int team);
+	void gather(bool players, bool buildings, bool ignore_teammates, std::vector<target_t>& out);
 
 private:
 	struct glow_entity_t
@@ -28,6 +36,7 @@ private:
 	int m_width = 0;
 	int m_height = 0;
 	bool m_failed = false;
+	bool m_rendering = false;
 };
 
 singleton_feature(glow, c_glow);

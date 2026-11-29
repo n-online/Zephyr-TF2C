@@ -99,9 +99,24 @@ const ImVec4* c_glow::get_team_color(int team)
 void c_glow::collect()
 {
 	auto& cfg = g_vars->glow;
-	auto local = g_entities->local_player;
 
 	m_entities.clear();
+
+	std::vector<target_t> targets{};
+	gather(cfg.players, cfg.buildings, cfg.ignore_teammates, targets);
+
+	for (const auto& target : targets)
+		add(target.entity, target.color);
+}
+
+void c_glow::gather(bool players, bool buildings, bool ignore_teammates, std::vector<target_t>& out)
+{
+	auto local = g_entities->local_player;
+
+	out.clear();
+
+	if (!local)
+		return;
 
 	std::vector<std::pair<c_base_handle, ImVec4>> parents{};
 
@@ -112,7 +127,7 @@ void c_glow::collect()
 
 			const int team = entity->m_team_num();
 
-			if (cfg.ignore_teammates && team == local->m_team_num())
+			if (ignore_teammates && team == local->m_team_num())
 				return;
 
 			auto color = get_team_color(team);
@@ -120,13 +135,13 @@ void c_glow::collect()
 			if (!color)
 				return;
 
-			add(entity, *color);
+			out.push_back({ entity, *color });
 
 			if (is_player)
 				parents.emplace_back(entity->get_ref_e_handle(), *color);
 		};
 
-	if (cfg.players)
+	if (players)
 	{
 		for (auto entity : g_entities->get_group(e_ent_group::players))
 		{
@@ -135,7 +150,7 @@ void c_glow::collect()
 		}
 	}
 
-	if (cfg.buildings)
+	if (buildings)
 	{
 		for (auto entity : g_entities->get_group(e_ent_group::buildings))
 			handle(entity, false);
@@ -171,7 +186,7 @@ void c_glow::collect()
 				continue;
 
 			if (entity->should_draw())
-				add(entity, color);
+				out.push_back({ entity, color });
 
 			break;
 		}
@@ -226,8 +241,16 @@ void c_glow::render()
 	g_tf2.render_view->set_blend(1.0f);
 	g_tf2.render_view->set_color_modulation(white);
 
+	m_rendering = true;
+
+	rc->override_color_write_enable(true, false);
+	rc->override_alpha_write_enable(true, false);
+
 	for (auto& glow : m_entities)
 		glow.entity->draw_model(STUDIO_RENDER | STUDIO_NOSHADOWS);
+
+	rc->override_color_write_enable(false, false);
+	rc->override_alpha_write_enable(false, false);
 
 	disabled.apply(rc);
 
@@ -247,6 +270,8 @@ void c_glow::render()
 	}
 
 	rc->pop_render_target_and_viewport();
+
+	m_rendering = false;
 
 	stencil_state_t outline{};
 	outline.enable = true;
