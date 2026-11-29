@@ -4,11 +4,12 @@
 #include "../../cheat/projectile/projectile.h"
 #include "../../cheat/movement/movement.h"
 #include "../../cheat/visuals/esp/esp.h"
+#include "../../cheat/visuals/glow/glow.h"
 #include "../../cheat/hitscan/hitscan.h"
 #include "../../cheat/melee/melee.h"
 #include "../../gui/gui.h"
 
-SafetyHookInline c_move{}, fsn{}, cr_move{}, cv{};
+SafetyHookInline c_move{}, fsn{}, cr_move{}, cv{}, dpse{};
 
 void __fastcall hooks::client::cl_move(void* this_ptr, float accumulated_extra_samples, bool final_tick)
 {
@@ -90,8 +91,18 @@ void __fastcall hooks::client::calc_view(void* this_ptr, vec3& eye_origin, QAngl
     player->m_punch_angle() = punch;
 }
 
+bool __fastcall hooks::client::do_post_screen_space_effects(void* this_ptr, const void* setup)
+{
+    const bool result = dpse.thiscall<bool>(this_ptr, setup);
+
+    f::glow.render();
+
+    return result;
+}
+
 void hooks::client::startup() {
     cr_move = safetyhook::create_inline(memory::vfunc_ptr(g_tf2.client_mode, 21), create_move);
+    dpse = safetyhook::create_inline(memory::vfunc_ptr(g_tf2.client_mode, 41), do_post_screen_space_effects);
     fsn = safetyhook::create_inline(memory::vfunc_ptr(g_tf2.hl_client, 35), frame_stage_notify);
     c_move = safetyhook::create_inline(reinterpret_cast<void*>(memory::find_pattern<uptr>("engine.dll", "40 55 53 48 8D AC 24 ? ? ? ? B8 ? ? ? ? E8 ? ? ? ? 48 2B E0 83 3D")), reinterpret_cast<void*>(&hooks::client::cl_move));
     cv = safetyhook::create_inline(reinterpret_cast<void*>(g_sigs->c_base_player_calc_view), reinterpret_cast<void*>(&hooks::client::calc_view));
@@ -102,4 +113,5 @@ void hooks::client::shutdown() {
     fsn = {};
     cr_move = {};
     cv = {};
+    dpse = {};
 }

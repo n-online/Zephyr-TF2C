@@ -54,8 +54,14 @@ public:
     i_physics_collision* p_physics_collision = nullptr;
     i_game_event_manager2* game_event_manager = nullptr;
     i_cvar* cvar = nullptr;
+    i_material_system* material_system = nullptr;
+    i_studio_render* studio_render = nullptr;
+    i_v_render_view* render_view = nullptr;
 
     void get_interfaces();
+
+    key_values* create_key_values(const char* name);
+    void key_values_set_string(key_values* kv, const char* key, const char* value);
     void get_signatures();
 
     bool w2s(const vec3& origin, vec2& project);
@@ -95,6 +101,9 @@ public:
     uptr alloc_pooled_string;
     uptr tf_calculate_max_speed;
     uptr c_base_player_calc_view;
+    uptr key_values_alloc;
+    uptr key_values_ctor;
+    uptr key_values_set_string;
 };
 
 class c_config {
@@ -188,6 +197,18 @@ public:
         c_config_var<float> auto_strafe_turn_scale{ "movement.auto_strafe_turn_scale", 0.5f };
         c_config_var<float> auto_strafe_max_delta{ "movement.auto_strafe_max_delta", 180.0f };
     } movement;
+
+    struct {
+        c_config_var<bool>   enabled{ "glow.enabled", false };
+        c_config_var<bool>   players{ "glow.players", true };
+        c_config_var<bool>   buildings{ "glow.buildings", true };
+        c_config_var<bool>   ignore_teammates{ "glow.ignore_teammates", true };
+        c_config_var<int>    thickness{ "glow.thickness", 1 };
+        c_config_var<ImVec4> red_color{ "glow.red_color", ImVec4(1.0f, 0.3f, 0.3f, 1.0f) };
+        c_config_var<ImVec4> blu_color{ "glow.blu_color", ImVec4(0.55f, 0.78f, 1.0f, 1.0f) };
+        c_config_var<ImVec4> green_color{ "glow.green_color", ImVec4(0.35f, 0.9f, 0.35f, 1.0f) };
+        c_config_var<ImVec4> yellow_color{ "glow.yellow_color", ImVec4(1.0f, 0.85f, 0.25f, 1.0f) };
+    } glow;
 
     struct {
         c_config_var<bool> no_punch{ "removals.no_punch", false };

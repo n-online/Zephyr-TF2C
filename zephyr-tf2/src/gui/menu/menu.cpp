@@ -120,16 +120,40 @@ static void draw_esp_tab(const ImVec4& accent, float col_w, float col_h, float g
 {
     using namespace ImGui;
 
-    BeginSection("players", ImVec2(col_w, section_fit), accent);
+    BeginGroup();
     {
-        auto& cfg = g_vars->esp.players;
-        FlatCheckbox("box", &cfg.box, accent);
-        FlatCheckbox("name", &cfg.name, accent);
-        FlatCheckbox("health bar", &cfg.healthbar, accent);
-        FlatCheckbox("distance", &cfg.distance, accent);
-        FlatCheckbox("team check", &cfg.team_check, accent);
+        BeginSection("players", ImVec2(col_w, section_fit), accent);
+        {
+            auto& cfg = g_vars->esp.players;
+            FlatCheckbox("box", &cfg.box, accent);
+            FlatCheckbox("name", &cfg.name, accent);
+            FlatCheckbox("health bar", &cfg.healthbar, accent);
+            FlatCheckbox("distance", &cfg.distance, accent);
+            FlatCheckbox("team check", &cfg.team_check, accent);
+        }
+        EndSection();
+
+        BeginSection("glow", ImVec2(col_w, section_fit), accent);
+        {
+            auto& cfg = g_vars->glow;
+
+            const combo_item_t targets[] = {
+                { "players", &cfg.players },
+                { "buildings", &cfg.buildings },
+                { "ignore teammates", &cfg.ignore_teammates },
+            };
+
+            FlatCheckbox("enabled", &cfg.enabled, accent);
+            FlatMultiCombo("targets", targets, IM_ARRAYSIZE(targets), accent);
+            FlatSliderInt("thickness", &cfg.thickness, 1, 3, "%d", accent);
+            FlatColorEdit("red", &cfg.red_color, accent);
+            FlatColorEdit("blu", &cfg.blu_color, accent);
+            FlatColorEdit("green", &cfg.green_color, accent);
+            FlatColorEdit("yellow", &cfg.yellow_color, accent);
+        }
+        EndSection();
     }
-    EndSection();
+    EndGroup();
 
     SameLine(0.f, gap);
 

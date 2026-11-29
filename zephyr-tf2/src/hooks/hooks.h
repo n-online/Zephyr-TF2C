@@ -17,6 +17,7 @@ namespace hooks
 		void __fastcall frame_stage_notify(void* this_ptr, frame_stage stage);
 		bool __fastcall create_move(void* this_ptr, float sample_time, c_user_cmd* cmd);
 		void __fastcall calc_view(void* this_ptr, vec3& eye_origin, QAngle& eye_angles, float& z_near, float& z_far, float& fov);
+		bool __fastcall do_post_screen_space_effects(void* this_ptr, const void* setup);
 
 		void	startup();
 		void    shutdown();

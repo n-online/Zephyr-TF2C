@@ -20,3 +20,4 @@
 #include "tf2/game_event.h"
 #include "tf2/con_var.h"
 #include "tf2/cvar.h"
+#include "tf2/material_system.h"

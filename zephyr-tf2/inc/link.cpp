@@ -25,6 +25,9 @@ void c_tf2::get_interfaces()
     p_physics_collision = memory::find_interface<i_physics_collision*>("vphysics.dll", "VPhysicsCollision007");
     game_event_manager = memory::find_interface<i_game_event_manager2*>("engine.dll", "GAMEEVENTSMANAGER002");
     cvar = memory::find_interface<i_cvar*>("vstdlib.dll", "VEngineCvar004");
+    material_system = memory::find_interface<i_material_system*>("materialsystem.dll", "VMaterialSystem082");
+    studio_render = memory::find_interface<i_studio_render*>("studiorender.dll", "VStudioRender025");
+    render_view = memory::find_interface<i_v_render_view*>("engine.dll", "VEngineRenderView014");
 
     client_mode = reinterpret_cast<client_mode_shared*>(memory::rel2abs(memory::find_pattern<uptr, 3>("client.dll", "48 8D 1D ? ? ? ? 89 05 ? ? ? ? 48 8B CB E8")));
     global_vars = reinterpret_cast<c_global_vars_base*>(memory::rel2abs(memory::find_pattern<uptr, 3>("engine.dll", "48 8D 05 ? ? ? ? C3 CC CC CC CC CC CC CC CC 48 8B CA")));
@@ -50,6 +53,9 @@ void c_tf2::get_signatures()
     g_sigs->alloc_pooled_string = memory::find_pattern<uptr>("client.dll", "4C 8B C1 48 8B D1 48 8D 0D ? ? ? ? E9 ? ? ? ? CC");
     g_sigs->tf_calculate_max_speed = memory::find_pattern<uptr>("client.dll", "88 54 24 ? 57 41 55 41 56 48 81 EC ? ? ? ?");
     g_sigs->c_base_player_calc_view = memory::find_pattern<uptr>("client.dll", "40 57 48 83 EC ? 44 8B 91");
+    g_sigs->key_values_alloc = memory::find_pattern<uptr>("client.dll", "40 53 48 83 EC 20 48 8B D9 FF 15 ? ? ? ? 48 8B C8 48 8B 10 4C 8B 42 08");
+    g_sigs->key_values_ctor = memory::find_pattern<uptr>("client.dll", "40 53 48 83 EC 20 48 8B D9 C7 01 FF FF FF FF C6 41 20 00");
+    g_sigs->key_values_set_string = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 18 55 48 83 EC 20 49");
 }
 
 bool c_tf2::w2s(const vec3& origin, vec2& project)
@@ -238,6 +244,31 @@ float c_tf2::get_latency()
     auto get_latency_fn = memory::find_vfunc<fn>(channel, 9);
 
     return get_latency_fn(channel, 0) + get_latency_fn(channel, 1);
+}
+
+key_values* c_tf2::create_key_values(const char* name)
+{
+    if (!g_sigs->key_values_alloc || !g_sigs->key_values_ctor)
+        return nullptr;
+
+    using alloc_fn = void* (__fastcall*)(size_t);
+    using ctor_fn = key_values* (__fastcall*)(void*, const char*);
+
+    void* memory = reinterpret_cast<alloc_fn>(g_sigs->key_values_alloc)(0x40);
+
+    if (!memory)
+        return nullptr;
+
+    return reinterpret_cast<ctor_fn>(g_sigs->key_values_ctor)(memory, name);
+}
+
+void c_tf2::key_values_set_string(key_values* kv, const char* key, const char* value)
+{
+    if (!kv || !g_sigs->key_values_set_string)
+        return;
+
+    using fn = void(__fastcall*)(key_values*, const char*, const char*);
+    reinterpret_cast<fn>(g_sigs->key_values_set_string)(kv, key, value);
 }
 
 float c_tf2::attrib_hook_value(float value, const char* name, void* entity)

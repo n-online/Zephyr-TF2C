@@ -306,6 +306,7 @@
     <ClCompile Include="src\cheat\projectile\simulation\movement_simulation.cpp" />
     <ClCompile Include="src\cheat\projectile\simulation\projectile_simulation.cpp" />
     <ClCompile Include="src\cheat\visuals\esp\esp.cpp" />
+    <ClCompile Include="src\cheat\visuals\glow\glow.cpp" />
     <ClCompile Include="src\gui\debug\debug.cpp" />
     <ClCompile Include="src\gui\gui.h" />
     <ClCompile Include="src\gui\menu\menu.cpp" />
@@ -355,6 +356,7 @@
     <ClInclude Include="inc\valve\tf2\cvar.h" />
     <ClInclude Include="inc\valve\tf2\death_notice.h" />
     <ClInclude Include="inc\valve\tf2\debug_overlay.h" />
+    <ClInclude Include="inc\valve\tf2\material_system.h" />
     <ClInclude Include="inc\valve\tf2\definitions.h" />
     <ClInclude Include="inc\valve\tf2\game_event.h" />
     <ClInclude Include="inc\valve\tf2\game_movement.h" />
@@ -375,6 +377,7 @@
     <ClInclude Include="src\cheat\projectile\simulation\movement_simulation.h" />
     <ClInclude Include="src\cheat\projectile\simulation\projectile_simulation.h" />
     <ClInclude Include="src\cheat\visuals\esp\esp.h" />
+    <ClInclude Include="src\cheat\visuals\glow\glow.h" />
     <ClInclude Include="src\factory\factory.h" />
     <ClInclude Include="src\gui\debug\debug.h" />
     <ClInclude Include="src\gui\menu\components.h" />

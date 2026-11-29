@@ -1,5 +1,18 @@
 #include "esp.h"
 
+#include "../glow/glow.h"
+
+namespace
+{
+    ImColor team_color(c_entity* entity)
+    {
+        if (auto color = f::glow.get_team_color(entity->m_team_num()))
+            return ImColor(*color);
+
+        return ImColor(255, 255, 255);
+    }
+}
+
 void c_esp::render()
 {
     if (!g_tf2.engine_client->is_in_game() || !g_tf2.engine_client->is_connected() || g_tf2.engine_vgui->is_game_ui_visible())
@@ -36,7 +49,7 @@ void c_esp::render_players()
         const int box_h = static_cast<int>(std::round(size.y));
 
         if (g_vars->esp.players.box)
-            g_draw->box(box_x, box_y, box_w, box_h, true, ImColor(255, 255, 255));
+            g_draw->box(box_x, box_y, box_w, box_h, true, team_color(entity));
 
         player_info_t info;
         if (g_tf2.engine_client->get_player_info(entity->entidx(), &info) && g_vars->esp.players.name)
@@ -156,7 +169,7 @@ void c_esp::render_buildings()
         const int box_h = static_cast<int>(std::round(size.y));
 
         if (g_vars->esp.buildings.box)
-            g_draw->box(box_x, box_y, box_w, box_h, true, ImColor(255, 255, 255));
+            g_draw->box(box_x, box_y, box_w, box_h, true, team_color(entity));
 
         if (g_vars->esp.buildings.name)
             g_draw->string(fonts::FONT_INTER_ESP, pos.x + size.x / 2, pos.y - 18.0f, true, e_text_align::TEXT_CENTER, ImColor(255, 255, 255), name_text);
