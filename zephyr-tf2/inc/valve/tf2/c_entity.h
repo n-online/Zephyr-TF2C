@@ -47,7 +47,6 @@ public:
 	netvar(m_animated_every_tick, bool, "DT_BaseEntity", "m_bAnimatedEveryTick");
 	netvar(m_alternate_sorting, bool, "DT_BaseEntity", "m_bAlternateSorting");
 	netvar(m_model_index_overrides, void*, "DT_BaseEntity", "m_nModelIndexOverrides");
-	netvar(m_move_type, int, "DT_BaseEntity", "movetype");
 
 	netvar(is_dead, bool, "DT_BasePlayer", "deadflag");
 	netvar(flags, int, "DT_BasePlayer", "m_fFlags");
@@ -282,12 +281,12 @@ public:
 
 	unsigned char& m_move_type_raw()
 	{
-		return *reinterpret_cast<unsigned char*>(reinterpret_cast<uptr>(this) + 420);
+		return *reinterpret_cast<unsigned char*>(reinterpret_cast<uptr>(this) + 0x26C);
 	}
 
 	unsigned char& m_move_collide_raw()
 	{
-		return *reinterpret_cast<unsigned char*>(reinterpret_cast<uptr>(this) + 421);
+		return *reinterpret_cast<unsigned char*>(reinterpret_cast<uptr>(this) + 0x26D);
 	}
 
 	float& m_gravity_scale()

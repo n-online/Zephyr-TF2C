@@ -180,6 +180,10 @@ public:
 
     struct {
         c_config_var<bool> bunnyhop{ "movement.bunnyhop", true };
+
+        c_config_var<bool>  auto_strafe{ "movement.auto_strafe", false };
+        c_config_var<float> auto_strafe_turn_scale{ "movement.auto_strafe_turn_scale", 0.5f };
+        c_config_var<float> auto_strafe_max_delta{ "movement.auto_strafe_max_delta", 180.0f };
     } movement;
 
     struct {

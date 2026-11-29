@@ -145,7 +145,16 @@ static void draw_misc_tab(const ImVec4& accent, float col_w, float col_h, float 
     {
         BeginSection("movement", ImVec2(col_w, section_fit), accent);
         {
-            FlatCheckbox("bunnyhop", &g_vars->movement.bunnyhop, accent);
+            auto& move = g_vars->movement;
+
+            FlatCheckbox("bunnyhop", &move.bunnyhop, accent);
+            FlatCheckbox("auto strafe", &move.auto_strafe, accent);
+
+            if (move.auto_strafe)
+            {
+                FlatSliderFloat("turn scale", &move.auto_strafe_turn_scale, 0.f, 1.f, "%.1f", accent);
+                FlatSliderFloat("max delta", &move.auto_strafe_max_delta, 0.f, 180.f, "%.0f", accent);
+            }
         }
         EndSection();
 
