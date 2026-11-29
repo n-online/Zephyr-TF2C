@@ -4,6 +4,8 @@
 
 int c_entity::get_ammo_count(int ammo_type)
 {
+    constexpr int max_ammo_slots = 32;
+
     static int offset = netvars->get_netvar("DT_BasePlayer", "m_iAmmo");
 
     if (!offset || ammo_type < 0 || ammo_type >= max_ammo_slots)

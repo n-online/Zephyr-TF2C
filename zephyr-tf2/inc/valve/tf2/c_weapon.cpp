@@ -183,6 +183,10 @@ bool c_weapon::is_hitscan_weapon()
 	case TF_WEAPON_MEDIGUN:
 		return false;
 
+	// fires explosive bullets, so its damage type is DMG_BLAST instead of DMG_BULLET
+	case TF2C_WEAPON_AAGUN:
+		return true;
+
 	default:
 		return (get_damage_type() & (DMG_BULLET | DMG_BUCKSHOT)) != 0;
 	}

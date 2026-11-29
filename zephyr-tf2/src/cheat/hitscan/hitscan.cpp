@@ -143,13 +143,20 @@ bool c_hitscan::handle_entity(c_entity* local, c_entity* target, bool is_player,
 
     vec3 position = animating->get_hitbox_pos(hitbox);
 
+    vec3 eye_pos = local->m_origin() + local->m_view_offset();
+
+    // the AA cannon's bullets have a hard range limit ("Range" 900 in tf2c_weapon_aagun.txt)
+    constexpr float aagun_range = 900.0f;
+
+    if (g_entities->local_weapon && g_entities->local_weapon->get_weapon_id() == TF2C_WEAPON_AAGUN
+        && glm::distance(eye_pos, position) > aagun_range)
+        return false;
+
     if (!is_visible(local, target, position))
         return false;
 
     QAngle view_angles{};
     g_tf2.engine_client->get_view_angles(view_angles);
-
-    vec3 eye_pos = local->m_origin() + local->m_view_offset();
     vec3 aim_angles = math::calc_angle(eye_pos, position);
 
     vec3 current{ view_angles.x, view_angles.y, view_angles.z };
