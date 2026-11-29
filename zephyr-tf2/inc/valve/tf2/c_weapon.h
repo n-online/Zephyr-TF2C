@@ -115,7 +115,7 @@ public:
 
 	bool is_energy_weapon()
 	{
-		return memory::find_vfunc<bool(__fastcall*)(void*)>(this, 456)(this);
+		return memory::find_vfunc<bool(__fastcall*)(void*)>(this, 481)(this);
 	}
 
 	bool has_primary_ammo_for_shot();

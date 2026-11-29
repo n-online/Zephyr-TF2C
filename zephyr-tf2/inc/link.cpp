@@ -47,7 +47,6 @@ void c_tf2::get_signatures()
     g_sigs->c_weapon_get_appropriate_world_or_view_model = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 ? 57 48 83 EC ? 48 8B D9 E8 ? ? ? ? 48 8B C8 C7 44 24 ? ? ? ? ? 4C 8D 0D ? ? ? ? 33 D2 4C 8D 05 ? ? ? ? E8 ? ? ? ? 48 8B F8 48 85 C0 74 ? 48 8B CB");
     g_sigs->c_weapon_gun_get_weapon_spread = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 ? 57 48 83 EC 20 4C 63 41 ?");
 
-    g_sigs->c_base_player_get_ammo_count = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 ? 57 48 83 EC 20 48 63 DA 48 8B F9 85 D2");
     g_sigs->c_base_player_is_friend = memory::find_pattern<uptr>("client.dll", "40 57 48 81 EC ? ? ? ? 48 8B FA E8");
     g_sigs->alloc_pooled_string = memory::find_pattern<uptr>("client.dll", "4C 8B C1 48 8B D1 48 8D 0D ? ? ? ? E9 ? ? ? ? CC");
     g_sigs->tf_calculate_max_speed = memory::find_pattern<uptr>("client.dll", "88 54 24 ? 57 41 55 41 56 48 81 EC ? ? ? ?");

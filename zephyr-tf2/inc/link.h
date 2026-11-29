@@ -92,7 +92,6 @@ public:
     uptr c_weapon_calc_is_attack_critical_helper;
     uptr c_weapon_get_appropriate_world_or_view_model;
     uptr c_weapon_gun_get_weapon_spread;
-    uptr c_base_player_get_ammo_count;
     uptr c_base_player_is_friend;
     uptr alloc_pooled_string;
     uptr tf_calculate_max_speed;

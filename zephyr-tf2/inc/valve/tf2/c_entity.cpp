@@ -4,10 +4,12 @@
 
 int c_entity::get_ammo_count(int ammo_type)
 {
-    using fn = int(__fastcall*)(void*, int);
-    if (!g_sigs->c_base_player_get_ammo_count)
+    static int offset = netvars->get_netvar("DT_BasePlayer", "m_iAmmo");
+
+    if (!offset || ammo_type < 0 || ammo_type >= max_ammo_slots)
         return 0;
-    return reinterpret_cast<fn>(g_sigs->c_base_player_get_ammo_count)(this, ammo_type);
+
+    return reinterpret_cast<int*>(reinterpret_cast<uptr>(this) + offset)[ammo_type];
 }
 
 bool c_entity::is_friend()
