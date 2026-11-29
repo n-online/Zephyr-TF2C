@@ -61,6 +61,21 @@ void c_entities::update()
             groups[e_ent_group::buildings].push_back(tf_entity);
             break;
 
+        case e_class_ids::CTFGrenadePipebombProjectile:
+        {
+            auto thrower = tf_entity->as<c_grenade>()->m_thrower();
+
+            // bleh
+            auto* owner = g_tf2.entity_list->get_client_entity_from_handle(thrower);
+
+            if (owner == g_entities->local_player)
+                groups[e_ent_group::local_sticky].push_back(tf_entity);
+            else
+                groups[e_ent_group::enemy_sticky].push_back(tf_entity);
+
+            break;
+        }
+
         default:
             break;
         }

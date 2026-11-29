@@ -1,6 +1,7 @@
 #include "../hooks.h"
 
 #include "../../cheat/engine_prediction/engine_prediction.h"
+#include "../../cheat/automations/automations.h"
 #include "../../cheat/projectile/projectile.h"
 #include "../../cheat/movement/movement.h"
 #include "../../cheat/visuals/esp/esp.h"
@@ -74,6 +75,8 @@ bool __fastcall hooks::client::create_move(void* this_ptr, float sample_time, c_
     f::hitscan.run(cmd);
     f::projectile.run(cmd);
     f::melee.run(cmd);
+
+    f::automations.run(cmd);
 
     f::engine_prediction.end();
 

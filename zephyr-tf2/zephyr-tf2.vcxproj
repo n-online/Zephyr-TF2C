@@ -298,6 +298,7 @@
     <ClCompile Include="inc\valve\tf2\c_entity.cpp" />
     <ClCompile Include="inc\valve\tf2\c_weapon.cpp" />
     <ClCompile Include="inc\valve\tf2\netvars\netvars.cpp" />
+    <ClCompile Include="src\cheat\automations\automations.cpp" />
     <ClCompile Include="src\cheat\engine_prediction\engine_prediction.cpp" />
     <ClCompile Include="src\cheat\hitscan\hitscan.cpp" />
     <ClCompile Include="src\cheat\melee\melee.cpp" />
@@ -371,6 +372,7 @@
     <ClInclude Include="inc\valve\tf2\surface.h" />
     <ClInclude Include="inc\valve\tf2\usercmd.h" />
     <ClInclude Include="inc\valve\tf2\vphysics.h" />
+    <ClInclude Include="src\cheat\automations\automations.h" />
     <ClInclude Include="src\cheat\engine_prediction\engine_prediction.h" />
     <ClInclude Include="src\cheat\hitscan\hitscan.h" />
     <ClInclude Include="src\cheat\melee\melee.h" />

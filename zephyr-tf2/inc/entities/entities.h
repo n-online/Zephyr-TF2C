@@ -11,6 +11,9 @@ enum class e_ent_group
 	sentries,
 	dispensers,
 	teleporters,
+
+	local_sticky,
+	enemy_sticky,
 };
 
 class c_entities

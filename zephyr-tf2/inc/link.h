@@ -227,6 +227,11 @@ public:
     } removals;
 
     struct {
+        c_config_var<bool> auto_det{ "automations.auto_det", false };
+        c_config_var<int> auto_det_range{ "automations.auto_det_range", 100 };
+    } automations;
+
+    struct {
         c_config_var<bool> preserve{ "killfeed.preserve", false };
         c_config_var<int> icon{ "killfeed.icon", 0 };
         c_config_var<int> overlays{ "killfeed.overlays", 0 };

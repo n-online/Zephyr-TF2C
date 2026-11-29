@@ -68,6 +68,7 @@ public:
 	netvar(m_player_cond_ex2, int, "DT_TFPlayer", "m_nPlayerCondEx2");
 	netvar(m_player_cond_ex3, int, "DT_TFPlayer", "m_nPlayerCondEx3");
 	netvar(m_player_cond_ex4, int, "DT_TFPlayer", "m_nPlayerCondEx4");
+	netvar(m_class, int, "DT_TFPlayer", "m_iClass"); // should b da same
 
 	int get_ammo_count(int ammo_type);
 	bool is_friend();

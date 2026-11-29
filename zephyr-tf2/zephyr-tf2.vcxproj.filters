@@ -141,6 +141,9 @@
     <ClCompile Include="src\hooks\lists\death_notice.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\cheat\automations\automations.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="inc\typedefs.h">
@@ -339,6 +342,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="inc\valve\tf2\game_event.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cheat\automations\automations.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

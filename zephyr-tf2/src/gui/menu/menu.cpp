@@ -216,6 +216,13 @@ static void draw_misc_tab(const ImVec4& accent, float col_w, float col_h, float 
             FlatCheckbox("no punch", &g_vars->removals.no_punch, accent);
         }
         EndSection();
+
+        BeginSection("automations", ImVec2(col_w, section_fit), accent);
+        {
+            FlatCheckbox("auto detonate", &g_vars->automations.auto_det, accent);
+            FlatSliderInt("auto detonate range", &g_vars->automations.auto_det_range, 1, 100, "%d%%", accent);
+        }
+        EndSection();
     }
     EndGroup();
 

@@ -183,3 +183,31 @@ public:
 	bool is_projectile_weapon();
 	bool is_hitscan_weapon();
 };
+
+class c_grenade
+{
+public:
+	netvar(m_damage, float, "DT_BaseGrenade", "m_flDamage");
+	netvar(m_damage_radius, float, "DT_BaseGrenade", "m_DmgRadius");
+	netvar(m_is_live, bool, "DT_BaseGrenade", "m_bIsLive");
+	netvar(m_thrower, unsigned int, "DT_BaseGrenade", "m_hThrower");
+	netvar(m_velocity, Vector, "DT_BaseGrenade", "m_vecVelocity");
+	netvar(m_flags, int, "DT_BaseGrenade", "m_fFlags");
+};
+
+class c_pipe_grenade
+{
+public:
+	netvar(m_touched, bool, "DT_TFGrenadePipebombProjectile", "m_bTouched");
+	netvar(m_type, int, "DT_TFGrenadePipebombProjectile", "m_iType");
+	netvar(m_launcher, unsigned int, "DT_TFGrenadePipebombProjectile", "m_hLauncher"); 
+	// this is for the scottish resistance which doesn't exist on tf2c
+	//netvar(m_defensive_bomb, int, "DT_TFGrenadePipebombProjectile", "m_bDefensiveBomb");
+
+	// mite be wrong but its chill
+	float m_creation_time()
+	{
+		static int offset = netvars->get_netvar("DT_TFGrenadePipebombProjectile", "m_iType") + 4;
+		return *reinterpret_cast<float *>(reinterpret_cast<std::uintptr_t>(this) + offset);
+	}
+};
