@@ -40,11 +40,13 @@ static void draw_aimbot_tab(const ImVec4& accent, float col_w, float col_h, floa
             static const char* const path_styles[] = { "line", "separators", "boxes" };
             FlatCheckbox("hitbox matrix", &g_vars->aimbot.draw.draw_hitbox, accent);
             FlatCheckbox("aim angle", &g_vars->aimbot.draw.draw_aim_angle, accent);
-            FlatCheckbox("projectile path", &g_vars->aimbot.draw.draw_path, accent);
+            FlatCheckbox("simulation path", &g_vars->aimbot.draw.draw_path, accent);
             FlatCheckbox("path bbox", &g_vars->aimbot.draw.path_bbox, accent);
             FlatCombo("path style", &g_vars->aimbot.draw.path_style, path_styles, IM_ARRAYSIZE(path_styles), accent);
             FlatSliderFloat("path time", &g_vars->aimbot.draw.path_duration, 0.5f, 15.f, "%.1fs", accent);
             FlatColorEdit("path color", &g_vars->aimbot.draw.path_color, accent);
+            FlatCheckbox("projectile path", &g_vars->aimbot.draw.draw_projectile_path, accent);
+            FlatColorEdit("projectile path color", &g_vars->aimbot.draw.projectile_path_color, accent);
         }
         EndSection();
     }
@@ -77,8 +79,12 @@ static void draw_aimbot_tab(const ImVec4& accent, float col_w, float col_h, floa
             FlatCheckbox("auto shoot", &cfg.auto_shoot, accent);
             FlatCombo("aim position", &cfg.aim_position, aim_positions, IM_ARRAYSIZE(aim_positions), accent);
             FlatCombo("move method", &cfg.movement_method, move_methods, IM_ARRAYSIZE(move_methods), accent);
-            FlatCheckbox("ground strafe prediction", &cfg.ground_strafe_prediction, accent);
-            FlatCheckbox("air strafe prediction", &cfg.air_strafe_prediction, accent);
+            const combo_item_t strafe_prediction[] = {
+                { "ground", &cfg.ground_strafe_prediction },
+                { "air", &cfg.air_strafe_prediction },
+            };
+
+            FlatMultiCombo("strafe prediction", strafe_prediction, IM_ARRAYSIZE(strafe_prediction), accent);
         }
         EndSection();
 

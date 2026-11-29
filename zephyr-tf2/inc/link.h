@@ -157,6 +157,8 @@ public:
             c_config_var<int>    path_style{ "aimbot.draw.path_style",     0 };
             c_config_var<float>  path_duration{ "aimbot.draw.path_duration",  10.0f };
             c_config_var<ImVec4> path_color{ "aimbot.draw.path_color",     ImVec4(1.0f, 1.0f, 1.0f, 1.0f) };
+            c_config_var<bool>   draw_projectile_path{ "aimbot.draw.draw_projectile_path", false };
+            c_config_var<ImVec4> projectile_path_color{ "aimbot.draw.projectile_path_color", ImVec4(1.0f, 0.5f, 0.0f, 1.0f) };
         } draw;
 
     } aimbot;

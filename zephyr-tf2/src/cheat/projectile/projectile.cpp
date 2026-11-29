@@ -126,13 +126,20 @@ void c_projectile::aim(c_user_cmd* cmd)
 
     aim_at(cmd, local, aim_angles);
 
-    if (best && g_vars->aimbot.draw.draw_path)
+    if (best && (g_vars->aimbot.draw.draw_path || g_vars->aimbot.draw.draw_projectile_path))
     {
-        m_pending_path = m_path;
+        if (g_vars->aimbot.draw.draw_path)
+            m_pending_path = m_path;
+        else
+            m_pending_path.clear();
+
         m_pending_mins = m_path_mins;
         m_pending_maxs = m_path_maxs;
         m_pending_has_box = m_path_has_box;
         m_pending_time = get_time(local);
+        m_pending_valid = true;
+
+        build_projectile_path(local, weapon, *best);
     }
 }
 
@@ -725,9 +732,16 @@ void c_projectile::update_shot_path()
     auto local = g_entities->local_player;
     auto weapon = g_entities->local_weapon;
 
+    auto clear_pending = [&]()
+        {
+            m_pending_path.clear();
+            m_pending_proj_path.clear();
+            m_pending_valid = false;
+        };
+
     if (!local || !weapon)
     {
-        m_pending_path.clear();
+        clear_pending();
         m_shot_weapon = nullptr;
         return;
     }
@@ -738,12 +752,12 @@ void c_projectile::update_shot_path()
     m_shot_weapon = weapon;
     m_last_fire_time = fire_time;
 
-    if (m_pending_path.empty())
+    if (!m_pending_valid)
         return;
 
     if (get_time(local) - m_pending_time > 0.5f)
     {
-        m_pending_path.clear();
+        clear_pending();
         return;
     }
 
@@ -751,18 +765,52 @@ void c_projectile::update_shot_path()
         return;
 
     m_path = std::move(m_pending_path);
+    m_proj_path = std::move(m_pending_proj_path);
     m_path_mins = m_pending_mins;
     m_path_maxs = m_pending_maxs;
     m_path_has_box = m_pending_has_box;
-    m_pending_path.clear();
+    clear_pending();
 
     draw_path();
 }
 
+void c_projectile::build_projectile_path(c_entity* local, c_weapon* weapon, const projectile_target_t& target)
+{
+    m_pending_proj_path.clear();
+
+    if (!g_vars->aimbot.draw.draw_projectile_path)
+        return;
+
+    projectile_info_t info{};
+
+    if (!get_launch_info(local, weapon, target.angle_to, info))
+        return;
+
+    info.speed += info.sim_speed_bonus;
+
+    if (!f::projectile_simulation.initialize(info, true))
+        return;
+
+    const int ticks = (std::min)(g_tf2.time_to_ticks(target.time_to_target) + 1, 256);
+
+    m_pending_proj_path.push_back(f::projectile_simulation.get_origin());
+
+    for (int i = 0; i < ticks; i++)
+    {
+        f::projectile_simulation.run_tick();
+        m_pending_proj_path.push_back(f::projectile_simulation.get_origin());
+    }
+}
+
 void c_projectile::draw_path()
 {
-    if (!g_tf2.debug_overlay || m_path.size() < 2)
+    if (!g_tf2.debug_overlay || (m_path.size() < 2 && m_proj_path.size() < 2))
+    {
+        m_path.clear();
+        m_proj_path.clear();
+        m_path_has_box = false;
         return;
+    }
 
     auto& cfg = g_vars->aimbot.draw;
 
@@ -775,6 +823,23 @@ void c_projectile::draw_path()
     color_t face{ static_cast<unsigned char>(r), static_cast<unsigned char>(g), static_cast<unsigned char>(b), 0 };
 
     g_tf2.debug_overlay->clear_all_overlays();
+
+    const int pr = static_cast<int>(cfg.projectile_path_color->x * 255.0f);
+    const int pg = static_cast<int>(cfg.projectile_path_color->y * 255.0f);
+    const int pb = static_cast<int>(cfg.projectile_path_color->z * 255.0f);
+    const int pa = static_cast<int>(cfg.projectile_path_color->w * 255.0f);
+
+    for (size_t i = 1; i < m_proj_path.size(); i++)
+        g_tf2.debug_overlay->add_line_overlay_alpha(m_proj_path[i - 1], m_proj_path[i], pr, pg, pb, pa, true, cfg.path_duration);
+
+    m_proj_path.clear();
+
+    if (m_path.size() < 2)
+    {
+        m_path.clear();
+        m_path_has_box = false;
+        return;
+    }
 
     for (size_t i = 1; i < m_path.size(); i++)
         g_tf2.debug_overlay->add_line_overlay_alpha(m_path[i - 1], m_path[i], r, g, b, a, true, cfg.path_duration);

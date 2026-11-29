@@ -54,6 +54,7 @@ private:
     void aim_at(c_user_cmd* cmd, c_entity* local, const vec3& angles);
     void draw_path();
     void update_shot_path();
+    void build_projectile_path(c_entity* local, c_weapon* weapon, const projectile_target_t& target);
     void finish_path(c_entity* target, const vec3& end);
 
     vec3 get_aim_point(c_entity* target);
@@ -76,6 +77,10 @@ private:
     vec3 m_path_mins{};
     vec3 m_path_maxs{};
     bool m_path_has_box = false;
+
+    std::vector<vec3> m_proj_path{};
+    std::vector<vec3> m_pending_proj_path{};
+    bool m_pending_valid = false;
 
     std::vector<vec3> m_pending_path{};
     vec3 m_pending_mins{};
