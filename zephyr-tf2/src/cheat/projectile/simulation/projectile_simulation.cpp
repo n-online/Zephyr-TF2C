@@ -308,6 +308,31 @@ bool c_projectile_simulation::initialize(const projectile_info_t& info, bool no_
 {
     reset();
 
+    auto finite = [](const vec3& v) { return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z); };
+
+    if (!finite(info.position) || !finite(info.angles) || !std::isfinite(info.speed) || !std::isfinite(info.gravity_mod))
+        return false;
+
+    m_use_physics = is_heavy(info.type);
+
+    if (!m_use_physics)
+    {
+        vec3 forward{}, up{};
+        math::angle_vectors(info.angles, &forward, nullptr, &up);
+
+        m_state.position = info.position;
+        m_state.velocity = forward * info.speed;
+
+        if (!no_vec_up)
+            m_state.velocity += up * info.up_velocity;
+
+        m_state.gravity = 800.0f * info.gravity_mod;
+        m_state.velocity.z += m_state.gravity * g_tf2.tick_interval() * 0.5f;
+
+        m_initialized = true;
+        return true;
+    }
+
     if (!g_tf2.p_physics || !g_tf2.p_physics_collision)
         return false;
 
@@ -369,7 +394,21 @@ void c_projectile_simulation::shutdown()
 
 bool c_projectile_simulation::run_tick()
 {
-    if (!m_initialized || !m_environment || !m_object)
+    if (!m_initialized)
+        return false;
+
+    if (!m_use_physics)
+    {
+        const float dt = g_tf2.tick_interval();
+
+        m_state.velocity.z -= m_state.gravity * dt;
+        m_state.position += m_state.velocity * dt;
+        m_state.elapsed_time += dt;
+
+        return true;
+    }
+
+    if (!m_environment || !m_object)
         return false;
 
     m_environment->simulate(g_tf2.tick_interval());

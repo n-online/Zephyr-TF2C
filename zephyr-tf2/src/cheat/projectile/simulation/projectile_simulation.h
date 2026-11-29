@@ -87,6 +87,7 @@ private:
     projectile_simulation_state_t m_state{};
 
     bool m_initialized = false;
+    bool m_use_physics = false;
 };
 
 singleton_feature(projectile_simulation, c_projectile_simulation);
