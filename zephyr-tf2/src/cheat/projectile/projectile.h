@@ -18,6 +18,7 @@ struct projectile_target_t
 class c_projectile
 {
 public:
+    void pre_prediction(c_user_cmd* cmd);
     void run(c_user_cmd* cmd);
 
 private:
@@ -101,6 +102,7 @@ private:
     int m_buttons_last = 0;
     float m_press_time = -1.0f;
     int m_hold_ticks = 0;
+    bool m_trigger_holding = false;
 };
 
 singleton_feature(projectile, c_projectile);

@@ -64,6 +64,7 @@ bool __fastcall hooks::client::create_move(void* this_ptr, float sample_time, c_
 
     f::movement.run(cmd);
 
+    f::projectile.pre_prediction(cmd);
     f::engine_prediction.start(cmd);
 
     f::hitscan.run(cmd);

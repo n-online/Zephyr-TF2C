@@ -39,10 +39,29 @@ public:
     c_entity* target = nullptr;
 };
 
+// stupid fucking bug
+void c_projectile::pre_prediction(c_user_cmd* cmd)
+{
+    if (!cmd || !m_trigger_holding)
+        return;
+
+    auto weapon = g_entities->local_weapon;
+
+    if (!weapon || weapon != m_shot_weapon || !weapon->is_projectile_weapon())
+    {
+        m_trigger_holding = false;
+        return;
+    }
+
+    cmd->buttons |= IN_ATTACK;
+}
+
 void c_projectile::run(c_user_cmd* cmd)
 {
     if (!cmd)
         return;
+
+    m_trigger_holding = false;
 
     m_buttons_old = m_buttons_last;
 
@@ -678,6 +697,7 @@ void c_projectile::update_trigger(c_user_cmd* cmd, c_weapon* weapon)
         if (!ready)
         {
             cmd->buttons |= IN_ATTACK;
+            m_trigger_holding = true;
             return;
         }
 
@@ -692,6 +712,7 @@ void c_projectile::update_trigger(c_user_cmd* cmd, c_weapon* weapon)
         cmd->buttons |= IN_ATTACK;
         m_press_time = get_time(g_entities->local_player);
         m_hold_ticks = 1;
+        m_trigger_holding = true;
         return;
     }
 
