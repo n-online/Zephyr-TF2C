@@ -347,5 +347,8 @@
     <ClInclude Include="src\cheat\automations\automations.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="inc\valve\tf2\client.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

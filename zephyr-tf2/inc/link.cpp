@@ -33,6 +33,7 @@ void c_tf2::get_interfaces()
     client_mode = reinterpret_cast<client_mode_shared*>(memory::rel2abs(memory::find_pattern<uptr, 3>("client.dll", "48 8D 1D ? ? ? ? 89 05 ? ? ? ? 48 8B CB E8")));
     global_vars = reinterpret_cast<c_global_vars_base*>(memory::rel2abs(memory::find_pattern<uptr, 3>("engine.dll", "48 8D 05 ? ? ? ? C3 CC CC CC CC CC CC CC CC 48 8B CA")));
     move_helper = *reinterpret_cast<i_move_helper**>(memory::rel2abs(memory::find_pattern<uptr, 3>("client.dll", "48 8B 0D ? ? ? ? 48 8B 01 FF 50 ? 0F B7 D7")));
+    client_state = reinterpret_cast<c_client_state*>(memory::rel2abs(memory::find_pattern<uptr, 3>("engine.dll", "48 8D 0D ? ? ? ? E8 ? ? ? ? F3 0F 5E 05")));
 }
 
 void c_tf2::get_signatures()

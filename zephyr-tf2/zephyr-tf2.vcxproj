@@ -344,6 +344,7 @@
     <ClInclude Include="inc\valve\sdk.h" />
     <ClInclude Include="inc\valve\tf2\bitbuf.h" />
     <ClInclude Include="inc\valve\tf2\cdll_int.h" />
+    <ClInclude Include="inc\valve\tf2\client.h" />
     <ClInclude Include="inc\valve\tf2\client_entity.h" />
     <ClInclude Include="inc\valve\tf2\client_entity_list.h" />
     <ClInclude Include="inc\valve\tf2\client_networkable.h" />

@@ -67,6 +67,8 @@ bool __fastcall hooks::client::create_move(void* this_ptr, float sample_time, c_
         g_tf2.engine_client->set_view_angles(cmd->viewangles);
     }
 
+    bool* send_packet = reinterpret_cast<bool*>(uintptr_t(_AddressOfReturnAddress()) + 0x138);
+
     f::movement.run(cmd);
 
     f::projectile.pre_prediction(cmd);
@@ -79,6 +81,12 @@ bool __fastcall hooks::client::create_move(void* this_ptr, float sample_time, c_
     f::automations.run(cmd);
 
     f::engine_prediction.end();
+
+    //*send_packet = false;
+
+    // sv_maxusrcmdprocessticks is 8 on this mod :(
+    if (g_tf2.client_state->choked_commands >= 8)
+        *send_packet = true;
 
     return false;
 }

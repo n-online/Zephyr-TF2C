@@ -58,6 +58,7 @@ public:
     i_studio_render* studio_render = nullptr;
     i_v_render_view* render_view = nullptr;
     i_v_model_render* model_render = nullptr;
+    c_client_state* client_state = nullptr;
 
     void get_interfaces();
 
