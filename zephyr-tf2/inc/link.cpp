@@ -30,9 +30,9 @@ void c_tf2::get_interfaces()
     render_view = memory::find_interface<i_v_render_view*>("engine.dll", "VEngineRenderView014");
     model_render = memory::find_interface<i_v_model_render*>("engine.dll", "VEngineModel016");
 
-    client_mode = reinterpret_cast<client_mode_shared*>(memory::rel2abs(memory::find_pattern<uptr, 3>("client.dll", "48 8D 1D ? ? ? ? 89 05 ? ? ? ? 48 8B CB E8")));
+    client_mode = reinterpret_cast<client_mode_shared*>(memory::rel2abs(memory::find_pattern<uptr, 3>("client.dll", "48 89 05 ? ? ? ? 48 8D 05 ? ? ? ? 48 89 05 ? ? ? ? 0F 57 C0 0F 11 05 ? ? ? ? 0F 11 05 ? ? ? ? 0F 11 05")));
     global_vars = reinterpret_cast<c_global_vars_base*>(memory::rel2abs(memory::find_pattern<uptr, 3>("engine.dll", "48 8D 05 ? ? ? ? C3 CC CC CC CC CC CC CC CC 48 8B CA")));
-    move_helper = *reinterpret_cast<i_move_helper**>(memory::rel2abs(memory::find_pattern<uptr, 3>("client.dll", "48 8B 0D ? ? ? ? 48 8B 01 FF 50 ? 0F B7 D7")));
+    move_helper = reinterpret_cast<i_move_helper*>(memory::rel2abs(memory::find_pattern<uptr, 10>("client.dll", "48 89 05 ? ? ? ? 48 8D 05 ? ? ? ? 0F 11 35")));
     client_state = reinterpret_cast<c_client_state*>(memory::rel2abs(memory::find_pattern<uptr, 3>("engine.dll", "48 8D 0D ? ? ? ? E8 ? ? ? ? F3 0F 5E 05")));
 }
 
@@ -41,7 +41,7 @@ void c_tf2::get_signatures()
     g_sigs->c_base_animating_frame_advance = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 57 48 81 EC ? ? ? ? 44 0F 29 54 24");
     g_sigs->c_base_animating_get_bone_position = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 57 48 83 EC ? 8B DA 49 8B F1");
     g_sigs->random_seed = memory::find_pattern<uptr, 3>("client.dll", "0F B6 1D ? ? ? ? 89 5C 24 ? F3 0F 10 47 ?");
-    g_sigs->prediction_copy_transfer_data = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 48 89 7C 24 ? 41 56 48 83 EC ? 8B 3D");
+    g_sigs->prediction_copy_transfer_data = memory::find_pattern<uptr>("client.dll", "56 57 53 48 83 EC ? 4C 89 CE FF 05");
 
     g_sigs->c_base_combat_weapon_has_ammo = memory::find_pattern<uptr>("client.dll", "40 53 48 83 EC ? 83 B9 ? ? ? ? ? 48 8B D9 75 ? 83 B9 ? ? ? ? ? 74 ? 48 8B 01");
 
@@ -59,6 +59,8 @@ void c_tf2::get_signatures()
     g_sigs->key_values_ctor = memory::find_pattern<uptr>("client.dll", "40 53 48 83 EC 20 48 8B D9 C7 01 FF FF FF FF C6 41 20 00");
     g_sigs->key_values_set_string = memory::find_pattern<uptr>("client.dll", "48 89 5C 24 18 55 48 83 EC 20 49");
     g_sigs->particle_draw_render_cache = memory::find_pattern<uptr>("client.dll", "48 8B C4 88 50 ? 48 89 48 ? 55 57");
+
+    g_sigs->d3d_device = reinterpret_cast<IDirect3DDevice9**>(memory::rel2abs(memory::find_pattern<uptr, 3>("shaderapidx9.dll", "48 8B 0D ? ? ? ? 48 8B 01 FF 90 ? ? ? ? 33 F6")));
 
     if (const auto view_id_ref = memory::find_pattern<uptr>("client.dll", "89 2D ? ? ? ? FF 50 18 48 8B 03"))
         g_sigs->current_view_id = memory::rel2abs(view_id_ref + 2);

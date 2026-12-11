@@ -108,6 +108,8 @@ public:
     uptr key_values_set_string;
     uptr particle_draw_render_cache;
     uptr current_view_id;
+
+    IDirect3DDevice9** d3d_device{};
 };
 
 class c_config {
